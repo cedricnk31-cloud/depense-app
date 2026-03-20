@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>D.E.P.E.N.S.E.</title>
+<meta name="theme-color" content="#0A1628">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D.E.P.E.N.S.E.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0A1628;--surf:#112240;--surf2:#1A2F4A;
+  --green:#00C896;--gold:#F5A623;--red:#FF5C5C;--blue:#4A9EFF;--orange:#FF8C42;
+  --text:#F0EDE6;--muted:#7A8BA0;--border:#1E3A5F;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:'Sora',sans-serif;color:var(--text);max-width:440px;margin:0 auto;display:flex;flex-direction:column}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;padding-bottom:145px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* NAV */
+.nav{background:var(--surf);border-bottom:1px solid var(--border);padding:12px 14px 10px;flex-shrink:0}
+.nav-title{font-size:15px;font-weight:800;color:var(--green);letter-spacing:.5px}
+.nav-sub{font-size:11px;color:var(--muted);font-family:'JetBrains Mono';margin-top:2px}
+.nav-row{display:flex;justify-content:space-between;align-items:center}
+
+/* BOTTOM NAV */
+.bot-nav{display:flex;background:var(--surf);border-top:1px solid var(--border);position:fixed;bottom:75px;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:50;flex-shrink:0}
+.bn{flex:1;padding:8px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Sora';transition:color .2s}
+.bn.on{color:var(--green)}
+.bn-icon{font-size:15px}
+.bn-lbl{font-size:8px;font-weight:700;letter-spacing:.2px}
+.bn-plus{background:var(--green);border-radius:12px;padding:7px 8px 5px;color:#0A1628!important;margin:-3px 0}
+
+/* CARDS */
+.card{background:var(--surf);border-radius:16px;border:1px solid var(--border);padding:14px;margin:8px 12px}
+
+/* BUTTONS */
+.btn{padding:9px 14px;border-radius:10px;border:none;cursor:pointer;font-family:'Sora';font-size:13px;font-weight:600;transition:all .15s}
+.btn:active{transform:scale(.96)}
+.btn-g{background:var(--green);color:#0A1628}
+.btn-gh{background:var(--surf2);color:var(--muted);border:1px solid var(--border)}
+.btn-r{background:rgba(255,92,92,.1);color:var(--red);border:1px solid rgba(255,92,92,.25)}
+
+/* BUDGET BAR */
+.bbar{height:8px;background:var(--surf2);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bfill{height:100%;border-radius:99px;transition:width .5s}
+
+/* TABS */
+.tabs{display:flex;gap:6px;padding:8px 12px 6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:5px 13px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:'Sora';transition:all .2s;flex-shrink:0}
+.tab.on{background:var(--green);border-color:var(--green);color:#0A1628}
+
+/* EXPENSE ITEM */
+.exp-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.exp-item:last-child{border-bottom:none}
+.exp-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.exp-info{flex:1;min-width:0}
+.exp-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.exp-amt{font-family:'JetBrains Mono';font-size:13px;font-weight:700;text-align:right;flex-shrink:0}
+.badge{display:inline-block;padding:1px 6px;border-radius:99px;font-size:10px;font-weight:600;margin-left:3px}
+.iBtn{background:transparent;border:none;cursor:pointer;padding:4px;border-radius:6px;font-size:13px;color:var(--muted)}
+
+/* STATS GRID */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 12px 8px}
+.stat{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:11px}
+.stat-val{font-size:16px;font-weight:700;font-family:'JetBrains Mono'}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+
+/* PEOPLE SCROLL */
+.pscroll{display:flex;gap:8px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}
+.pscroll::-webkit-scrollbar{display:none}
+.pcard{background:var(--surf);border:2px solid var(--border);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .2s;flex-shrink:0;width:88px}
+.pcard:active{transform:scale(.95)}
+.pcard.sel{border-color:var(--green)}
+.pavatar{width:40px;height:40px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800}
+.pname{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptotal{font-size:10px;color:var(--muted);margin-top:1px;font-family:'JetBrains Mono'}
+.padd{background:transparent;border:2px dashed var(--border);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;flex-shrink:0;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted)}
+
+/* MODALS */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--surf);border-radius:22px 22px 0 0;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;padding:18px}
+.modal::-webkit-scrollbar{display:none}
+.mhandle{width:38px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 16px}
+
+/* FORM */
+.field{margin-bottom:12px}
+.field label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-size:14px;font-family:'Sora';outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--green)}
+.field select option{background:var(--bg)}
+.big-amt{font-size:42px;font-weight:800;font-family:'JetBrains Mono';color:var(--green);text-align:center;background:transparent;border:none;width:100%;outline:none;padding:4px;display:block}
+
+/* TOGGLE */
+.togrow{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;margin-bottom:10px}
+.tog{width:40px;height:22px;border-radius:99px;background:var(--border);position:relative;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--green)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:99px;background:#fff;transition:transform .2s}
+.tog.on::after{transform:translateX(18px)}
+
+/* CAT GRID */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.citem{background:var(--bg);border:2px solid var(--border);border-radius:11px;padding:10px 4px;text-align:center;cursor:pointer;transition:all .2s}
+.citem:active{transform:scale(.93)}
+.citem.sel{border-color:var(--green);background:rgba(0,200,150,.08)}
+.cemoji{font-size:20px}
+.clbl{font-size:10px;font-weight:600;color:var(--muted);margin-top:4px}
+
+/* QUICK DATES */
+.qdscroll{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.qdscroll::-webkit-scrollbar{display:none}
+.qdbtn{padding:6px 11px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--border);background:var(--surf2);color:var(--muted);cursor:pointer;white-space:nowrap;font-family:'Sora';flex-shrink:0;transition:all .2s}
+.qdbtn.on{background:var(--green);border-color:var(--green);color:#0A1628}
+
+/* SPLIT */
+.spopts{display:flex;gap:6px;flex-wrap:wrap}
+.spopt{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:'Sora';transition:all .2s}
+.spopt.sel{border-color:var(--gold);color:var(--gold);background:rgba(245,166,35,.08)}
+
+/* PEOPLE CHIPS */
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.pchip{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surf2);color:var(--muted);cursor:pointer;transition:all .2s}
+
+/* TABLEAU */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table.tbl{width:100%;border-collapse:collapse;min-width:480px;background:var(--surf)}
+table.tbl thead th{padding:9px 8px;font-size:10px;color:var(--muted);font-weight:700;text-align:left;background:var(--surf2);border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap}
+table.tbl tbody tr{border-bottom:1px solid var(--border)}
+table.tbl tbody tr:last-child{border-bottom:none}
+table.tbl tbody tr:hover{background:var(--surf2)}
+table.tbl td{padding:8px;font-size:12px;vertical-align:middle}
+
+/* DETTE CARDS */
+.dcard{background:var(--surf);border-radius:14px;padding:13px;margin-bottom:8px}
+.dprog{height:6px;background:var(--surf2);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.dprog-fill{height:100%;border-radius:99px;transition:width .5s}
+
+/* TOAST */
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:var(--green);color:#0A1628;padding:9px 18px;border-radius:99px;font-size:13px;font-weight:700;z-index:300;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+
+/* AI */
+.aibubble{max-width:86%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.6;margin-bottom:8px}
+.aibubble.ai{background:var(--surf2);border:1px solid var(--border);border-radius:16px 16px 16px 4px}
+.aibubble.user{background:var(--green);color:#0A1628;border-radius:16px 16px 4px 16px;margin-left:auto}
+.aidot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bonce .9s infinite;display:inline-block;margin:0 2px}
+.aidot:nth-child(2){animation-delay:.2s}.aidot:nth-child(3){animation-delay:.4s}
+@keyframes bonce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.aiqbtn{padding:7px 12px;border-radius:99px;border:1px solid rgba(0,200,150,.3);background:rgba(0,200,150,.08);color:var(--green);font-size:12px;font-weight:600;cursor:pointer;font-family:'Sora';white-space:nowrap;flex-shrink:0}
+
+/* COLOR DOTS */
+.cdot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;flex-shrink:0}
+.cdot.sel{border-color:white;transform:scale(1.15)}
+
+/* MISC */
+.sec{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px 3px}
+.dfilt{display:flex;align-items:center;gap:7px;padding:3px 12px 7px}
+.dfilt input{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:6px 9px;color:var(--text);font-family:'JetBrains Mono';font-size:12px;outline:none;flex:1}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast" style="opacity:0"></div>
+
+<!-- ══════════════════════════════════
+  SCREEN: ACCUEIL
+══════════════════════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="nav">
+    <div class="nav-row">
+      <div><div class="nav-title">📊 D.E.P.E.N.S.E.</div><div class="nav-sub" id="nav-date"></div></div>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-gh" style="padding:6px 9px;font-size:12px" onclick="openExport()">📤</button>
+        <button class="btn btn-gh" style="padding:6px 9px;font-size:12px" onclick="openConfig()">⚙️</button>
+      </div>
+    </div>
+  </div>
+  <div class="scroll">
+    <!-- BUDGET -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+        <span style="font-size:11px;color:var(--muted);font-weight:600">BUDGET DU JOUR</span>
+        <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono'" id="bpct">0%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px">
+        <span style="font-size:11px;color:var(--muted)">💰</span>
+        <input id="budget-inp" type="number" inputmode="numeric"
+          style="flex:1;background:var(--surf2);border:1px solid var(--border);border-radius:7px;padding:5px 9px;color:var(--green);font-family:'JetBrains Mono';font-size:14px;font-weight:700;outline:none;max-width:140px"
+          onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)';saveBudget()" onkeydown="if(event.key==='Enter')this.blur()">
+        <span style="font-size:11px;color:var(--muted)">FCFA</span>
+        <span style="font-size:10px;background:rgba(0,200,150,.12);color:var(--green);border:1px solid rgba(0,200,150,.25);border-radius:6px;padding:2px 6px">🔄 Auto</span>
+      </div>
+      <div class="bbar"><div class="bfill" id="bfill" style="width:0%;background:var(--green)"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:3px">
+        <div><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono'" id="spent-today">0 FCFA</div><div style="font-size:10px;color:var(--muted)">dépensé aujourd'hui</div></div>
+        <div style="text-align:right"><div style="font-size:19px;font-weight:800;font-family:'JetBrains Mono';color:var(--green)" id="left-today">0 FCFA</div><div style="font-size:10px;color:var(--muted)" id="left-lbl">restant</div></div>
+      </div>
+    </div>
+    <!-- STATS -->
+    <div class="sgrid">
+      <div class="stat" style="background:linear-gradient(135deg,rgba(245,166,35,.12),rgba(245,166,35,.04));border-color:rgba(245,166,35,.3)">
+        <div class="stat-val" style="color:var(--gold)" id="stat-owed">0 FCFA</div>
+        <div class="stat-lbl">💛 Total dû</div>
+      </div>
+      <div class="stat" style="background:linear-gradient(135deg,rgba(255,140,66,.1),rgba(93,64,55,.06));border-color:rgba(255,140,66,.25)">
+        <div class="stat-val" style="color:var(--orange)" id="stat-chantier">0 FCFA</div>
+        <div class="stat-lbl">🏗️ Chantier</div>
+      </div>
+    </div>
+    <!-- EQUIPE -->
+    <div class="sec">👥 ÉQUIPE</div>
+    <div class="pscroll" id="pscroll"></div>
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab on" onclick="setTab('today',this)">Aujourd'hui</button>
+      <button class="tab" onclick="setTab('week',this)">7 jours</button>
+      <button class="tab" onclick="setTab('shared',this)">Partagé</button>
+      <button class="tab" onclick="setTab('chantier',this)">Chantier</button>
+      <button class="tab" onclick="setTab('all',this)">Tout</button>
+      <button class="tab" onclick="setTab('tableau',this)">📋 Tableau</button>
+    </div>
+    <div class="dfilt" id="date-filt" style="display:none">
+      <input type="date" id="filt-date" onchange="renderList()">
+      <button class="btn btn-gh" style="padding:5px 9px;font-size:11px" onclick="document.getElementById('filt-date').value='';renderList()">✕</button>
+    </div>
+    <!-- LIST VIEW -->
+    <div class="card" id="list-card"><div id="exp-list"></div></div>
+
+    <!-- TABLEAU VIEW (inline, same screen) -->
+    <div id="tableau-view" style="display:none;margin:8px 12px">
+      <!-- TOOLBAR -->
+      <div style="display:flex;gap:7px;align-items:center;margin-bottom:9px;flex-wrap:wrap">
+        <input id="tbl-search" type="text" placeholder="🔍 Rechercher..."
+          style="flex:1;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:8px 11px;color:var(--text);font-size:13px;font-family:'Sora';outline:none;min-width:110px"
+          oninput="renderTableau()">
+        <select id="tbl-cat-filter" onchange="renderTableau()"
+          style="background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:8px 9px;color:var(--text);font-size:12px;font-family:'Sora';outline:none">
+          <option value="">Toutes catégories</option>
+          <option value="alimentation">🍽️ Alimentation</option>
+          <option value="transport">🚗 Transport</option>
+          <option value="logement">🏠 Logement</option>
+          <option value="sante">💊 Santé</option>
+          <option value="education">📚 Éducation</option>
+          <option value="communication">📱 Téléphone</option>
+          <option value="loisirs">🎉 Loisirs</option>
+          <option value="chantier">🏗️ Chantier</option>
+          <option value="autre">📦 Autre</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:7px;margin-bottom:9px">
+        <input id="tbl-date-filter" type="date" onchange="renderTableau()"
+          style="flex:1;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-size:12px;font-family:'JetBrains Mono';outline:none">
+        <button class="btn btn-gh" style="padding:7px 10px;font-size:11px" onclick="clearTblFilters()">✕ Reset</button>
+      </div>
+      <!-- TOTALS BAR -->
+      <div id="tbl-totals" style="background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:9px;display:flex;gap:14px;flex-wrap:wrap"></div>
+      <!-- TABLE -->
+      <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border)">
+        <table id="tableau" style="width:100%;border-collapse:collapse;min-width:520px;background:var(--surf)">
+          <thead>
+            <tr style="background:var(--surf2)">
+              <th onclick="sortTbl('date')" style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--border)">📅 Date ↕</th>
+              <th style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:left;border-bottom:1px solid var(--border)">⏰ Heure</th>
+              <th onclick="sortTbl('category')" style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--border)">🏷️ Catégorie ↕</th>
+              <th style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:left;border-bottom:1px solid var(--border)">📝 Description</th>
+              <th onclick="sortTbl('amount')" style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:right;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--border)">💵 Montant ↕</th>
+              <th style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:center;border-bottom:1px solid var(--border)">👤</th>
+              <th style="padding:9px 8px;font-size:11px;color:var(--muted);font-weight:700;text-align:center;border-bottom:1px solid var(--border)">✏️</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+      <button onclick="openAdd()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;background:rgba(0,200,150,.08);border:1px dashed rgba(0,200,150,.35);color:var(--green);font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora'">
+        ＋ Ajouter une ligne
+      </button>
+    </div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn on" onclick="go('home',this)"><span class="bn-icon">🏠</span><span class="bn-lbl">ACCUEIL</span></button>
+    <button class="bn" onclick="go('dettes',this)"><span class="bn-icon">💰</span><span class="bn-lbl">DETTES</span></button>
+    <button class="bn bn-plus" onclick="openAdd()"><span class="bn-icon">＋</span><span class="bn-lbl">AJOUTER</span></button>
+    <button class="bn" onclick="go('equipe',this)"><span class="bn-icon">👥</span><span class="bn-lbl">ÉQUIPE</span></button>
+    <button class="bn" onclick="go('paie',this)"><span class="bn-icon">🏗️</span><span class="bn-lbl">PAIE</span></button>
+    <button class="bn" onclick="go('ai',this)"><span class="bn-icon">🤖</span><span class="bn-lbl">IA</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  SCREEN: DETTES & PRÊTS
+══════════════════════════════════ -->
+<div class="screen" id="s-dettes">
+  <div class="nav">
+    <div class="nav-row">
+      <div><div class="nav-title">💰 Dettes &amp; Prêts</div><div class="nav-sub" id="dettes-sub">—</div></div>
+      <button class="btn btn-g" style="padding:6px 12px;font-size:12px" onclick="openAddDette()">＋ Ajouter</button>
+    </div>
+    <div class="tabs" style="padding:8px 0 0">
+      <button class="tab on" onclick="setDetteTab('actif',this)">En cours</button>
+      <button class="tab" onclick="setDetteTab('je-dois',this)">Je dois 🔴</button>
+      <button class="tab" onclick="setDetteTab('on-me-doit',this)">On me doit 🟢</button>
+      <button class="tab" onclick="setDetteTab('solde',this)">Soldé ✅</button>
+    </div>
+  </div>
+  <div class="scroll" style="padding:12px">
+    <div id="dettes-bilan" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
+    <div id="dettes-alertes"></div>
+    <div id="dettes-list"></div>
+    <button onclick="exportDettesWA()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);color:#25D366;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora'">
+      💬 Envoyer le bilan sur WhatsApp
+    </button>
+  </div>
+  <div class="bot-nav">
+    <button class="bn" onclick="go('home',this)"><span class="bn-icon">🏠</span><span class="bn-lbl">ACCUEIL</span></button>
+    <button class="bn on" onclick="go('dettes',this)"><span class="bn-icon">💰</span><span class="bn-lbl">DETTES</span></button>
+    <button class="bn bn-plus" onclick="openAdd()"><span class="bn-icon">＋</span><span class="bn-lbl">AJOUTER</span></button>
+    <button class="bn" onclick="go('equipe',this)"><span class="bn-icon">👥</span><span class="bn-lbl">ÉQUIPE</span></button>
+    <button class="bn" onclick="go('paie',this)"><span class="bn-icon">🏗️</span><span class="bn-lbl">PAIE</span></button>
+    <button class="bn" onclick="go('ai',this)"><span class="bn-icon">🤖</span><span class="bn-lbl">IA</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  SCREEN: ÉQUIPE
+══════════════════════════════════ -->
+<div class="screen" id="s-equipe">
+  <div class="nav">
+    <div class="nav-row">
+      <div class="nav-title">👥 Mon Équipe</div>
+      <button class="btn btn-g" style="padding:6px 12px;font-size:12px" onclick="openAddPerson()">＋ Personne</button>
+    </div>
+  </div>
+  <div class="scroll" style="padding:12px" id="equipe-list"></div>
+  <div class="bot-nav">
+    <button class="bn" onclick="go('home',this)"><span class="bn-icon">🏠</span><span class="bn-lbl">ACCUEIL</span></button>
+    <button class="bn" onclick="go('dettes',this)"><span class="bn-icon">💰</span><span class="bn-lbl">DETTES</span></button>
+    <button class="bn bn-plus" onclick="openAdd()"><span class="bn-icon">＋</span><span class="bn-lbl">AJOUTER</span></button>
+    <button class="bn on" onclick="go('equipe',this)"><span class="bn-icon">👥</span><span class="bn-lbl">ÉQUIPE</span></button>
+    <button class="bn" onclick="go('paie',this)"><span class="bn-icon">🏗️</span><span class="bn-lbl">PAIE</span></button>
+    <button class="bn" onclick="go('ai',this)"><span class="bn-icon">🤖</span><span class="bn-lbl">IA</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  SCREEN: PROFIL PERSONNE
+══════════════════════════════════ -->
+<div class="screen" id="s-profile">
+  <div class="nav">
+    <div class="nav-row">
+      <button class="btn btn-gh" style="padding:6px 11px;font-size:12px" onclick="go('equipe')">← Retour</button>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-gh" style="padding:6px 9px;font-size:12px" id="prof-edit">✏️</button>
+        <button class="btn btn-r" style="padding:6px 9px;font-size:12px" id="prof-del">🗑</button>
+      </div>
+    </div>
+  </div>
+  <div class="scroll" id="profile-body"></div>
+</div>
+
+<!-- ══════════════════════════════════
+  SCREEN: TABLEAU
+══════════════════════════════════ -->
+<div class="screen" id="s-tableau">
+  <div class="nav">
+    <div class="nav-row">
+      <div class="nav-title">📋 Tableau</div>
+      <input id="tbl-search" type="text" placeholder="🔍 Rechercher…"
+        style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:5px 9px;color:var(--text);font-size:12px;font-family:'Sora';outline:none;width:145px"
+        oninput="renderTableau()">
+    </div>
+  </div>
+  <div class="scroll" style="padding:10px 12px">
+    <div style="display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap">
+      <select id="tbl-cat" onchange="renderTableau()" style="flex:1;background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:6px 8px;color:var(--muted);font-size:11px;font-family:'Sora';outline:none">
+        <option value="">Toutes catégories</option>
+        <option value="alimentation">🍽️ Alimentation</option>
+        <option value="transport">🚗 Transport</option>
+        <option value="logement">🏠 Logement</option>
+        <option value="sante">💊 Santé</option>
+        <option value="education">📚 Éducation</option>
+        <option value="communication">📱 Téléphone</option>
+        <option value="loisirs">🎉 Loisirs</option>
+        <option value="chantier">🏗️ Chantier</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <input type="date" id="tbl-date" onchange="renderTableau()" style="flex:1;background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:6px 9px;color:var(--text);font-family:'JetBrains Mono';font-size:12px;outline:none">
+      <button class="btn btn-gh" style="padding:6px 9px;font-size:11px" onclick="clearTbl()">✕</button>
+    </div>
+    <div id="tbl-totals" style="background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:9px;display:flex;gap:14px;flex-wrap:wrap"></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th onclick="sortTbl('date')">📅 Date ↕</th>
+          <th>🏷️ Catégorie</th>
+          <th>📝 Description</th>
+          <th>👤 Personne</th>
+          <th onclick="sortTbl('amount')" style="text-align:right">💵 Montant ↕</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+    <button onclick="openAdd()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;background:rgba(0,200,150,.08);border:1px dashed rgba(0,200,150,.35);color:var(--green);font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora'">＋ Ajouter une ligne</button>
+  </div>
+  <div class="bot-nav">
+    <button class="bn" onclick="go('home',this)"><span class="bn-icon">🏠</span><span class="bn-lbl">ACCUEIL</span></button>
+    <button class="bn" onclick="go('dettes',this)"><span class="bn-icon">💰</span><span class="bn-lbl">DETTES</span></button>
+    <button class="bn bn-plus" onclick="openAdd()"><span class="bn-icon">＋</span><span class="bn-lbl">AJOUTER</span></button>
+    <button class="bn" onclick="go('equipe',this)"><span class="bn-icon">👥</span><span class="bn-lbl">ÉQUIPE</span></button>
+    <button class="bn" onclick="go('paie',this)"><span class="bn-icon">🏗️</span><span class="bn-lbl">PAIE</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  SCREEN: IA
+══════════════════════════════════ -->
+<div class="screen" id="s-ai">
+  <div class="nav">
+    <div class="nav-row">
+      <div><div class="nav-title">🤖 Assistant IA</div><div class="nav-sub">Analyse & conseils</div></div>
+      <button class="btn btn-gh" style="padding:6px 9px;font-size:12px" onclick="clearAI()">🗑</button>
+    </div>
+  </div>
+  <div class="scroll" id="ai-msgs" style="padding:12px;display:flex;flex-direction:column"></div>
+  <div style="background:var(--surf);border-top:1px solid var(--border);padding:9px 12px 5px;flex-shrink:0">
+    <div style="display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:5px">
+      <button class="aiqbtn" onclick="aiQuick('Analyse mes dépenses d\'aujourd\'hui.')">📊 Aujourd'hui</button>
+      <button class="aiqbtn" onclick="aiQuick('Fais un bilan de la semaine.')">📅 Semaine</button>
+      <button class="aiqbtn" onclick="aiQuick('Donne-moi 3 conseils pour mieux épargner.')">💡 Épargne</button>
+      <button class="aiqbtn" onclick="aiQuick('Résume les dépenses chantier.')">🏗️ Chantier</button>
+      <button class="aiqbtn" onclick="aiQuick('Analyse les dépenses par personne.')">👥 Équipe</button>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:5px">
+      <input id="ai-inp" type="text" placeholder="Pose ta question…"
+        style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:11px 13px;color:var(--text);font-size:14px;font-family:'Sora';outline:none"
+        onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'"
+        onkeydown="if(event.key==='Enter')sendAI()">
+      <button id="ai-send" onclick="sendAI()" style="width:44px;height:44px;border-radius:11px;background:var(--green);border:none;cursor:pointer;font-size:18px;flex-shrink:0">➤</button>
+    </div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn" onclick="go('home',this)"><span class="bn-icon">🏠</span><span class="bn-lbl">ACCUEIL</span></button>
+    <button class="bn" onclick="go('dettes',this)"><span class="bn-icon">💰</span><span class="bn-lbl">DETTES</span></button>
+    <button class="bn bn-plus" onclick="openAdd()"><span class="bn-icon">＋</span><span class="bn-lbl">AJOUTER</span></button>
+    <button class="bn" onclick="go('equipe',this)"><span class="bn-icon">👥</span><span class="bn-lbl">ÉQUIPE</span></button>
+    <button class="bn" onclick="go('paie',this)"><span class="bn-icon">🏗️</span><span class="bn-lbl">PAIE</span></button>
+    <button class="bn on" onclick="go('ai',this)"><span class="bn-icon">🤖</span><span class="bn-lbl">IA</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+  MODALS
+══════════════════════════════════ -->
+
+<!-- ADD/EDIT DÉPENSE -->
+<div class="mbg" id="m-add" style="display:none" onclick="closeMbg(event,'m-add')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="font-size:16px;font-weight:800" id="add-title">Nouvelle dépense</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-add')">✕</button>
+  </div>
+  <div class="qdscroll" id="qd"></div>
+  <div style="text-align:center;margin-bottom:3px">
+    <input class="big-amt" id="inp-amount" type="number" inputmode="numeric" placeholder="0" oninput="updSplit()">
+    <div style="font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:9px">FCFA</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px">
+    <div class="field" style="margin:0"><label>Date</label><input type="date" id="inp-date"></div>
+    <div class="field" style="margin:0"><label>Heure</label><input type="time" id="inp-heure"></div>
+  </div>
+  <div class="field"><label>Catégorie</label><div class="cgrid" id="cgrid"></div></div>
+  <div class="field"><label>Description</label><input id="inp-note" placeholder="Ex: Repas midi, sacs ciment…"></div>
+  <div id="chantier-extra" style="display:none;background:rgba(255,140,66,.07);border:1px solid rgba(255,140,66,.2);border-radius:11px;padding:11px;margin-bottom:11px">
+    <div style="font-size:11px;color:var(--orange);font-weight:700;margin-bottom:9px">🏗️ DÉTAILS CHANTIER</div>
+    <div class="field" style="margin-bottom:9px"><label>Travailleur / Fournisseur</label><input id="inp-worker" placeholder="Nom…"></div>
+    <div class="field" style="margin:0"><label>Tâche / Poste</label><input id="inp-task" placeholder="Maçonnerie, matériaux…"></div>
+  </div>
+  <div class="field" id="assign-field"><label>👤 Attribuer à (optionnel)</label><div class="pchips" id="pchips"></div></div>
+  <div style="margin-bottom:11px">
+    <div class="togrow" onclick="togShared()">
+      <span style="font-size:13px">🤝 Dépense partagée</span>
+      <div class="tog" id="tog-shared"></div>
+    </div>
+    <div id="split-section" style="display:none">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:7px">Répartition :</div>
+      <div class="spopts">
+        <div class="spopt sel" onclick="setSplit(this,50)">50/50</div>
+        <div class="spopt" onclick="setSplit(this,70)">Moi 70%</div>
+        <div class="spopt" onclick="setSplit(this,30)">Eux 70%</div>
+        <div class="spopt" onclick="setSplit(this,100)">Tout moi</div>
+      </div>
+      <div id="split-prev" style="background:var(--surf2);border-radius:9px;padding:9px;margin-top:8px;font-size:12px;line-height:1.8"></div>
+    </div>
+  </div>
+  <button class="btn btn-g" style="width:100%;padding:13px;font-size:15px;border-radius:12px" id="add-save-btn" onclick="saveExp()">✅ Enregistrer</button>
+</div>
+</div>
+
+<!-- ADD/EDIT PERSONNE -->
+<div class="mbg" id="m-person" style="display:none" onclick="closeMbg(event,'m-person')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800" id="person-title">Nouvelle personne</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-person')">✕</button>
+  </div>
+  <div class="field"><label>Prénom / Nom</label><input id="per-name" placeholder="Ex: Jean, Koffi, SARL…"></div>
+  <div class="field"><label>Rôle / Poste</label><input id="per-role" placeholder="Ex: Maçon, Coloc, Chef d'équipe…"></div>
+  <div class="field"><label>Avatar emoji</label><div id="emoji-pick" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px"></div></div>
+  <div class="field"><label>Couleur</label><div id="color-pick" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px"></div></div>
+  <button class="btn btn-g" style="width:100%;padding:13px;font-size:15px;border-radius:12px" onclick="savePerson()">✅ Enregistrer</button>
+</div>
+</div>
+
+<!-- ADD/EDIT DETTE -->
+<div class="mbg" id="m-dette" style="display:none" onclick="closeMbg(event,'m-dette')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800" id="dette-title">Nouvelle dette / prêt</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-dette')">✕</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px">
+    <div id="dtyp-jd" onclick="setDetteType('je-dois')" style="padding:12px;border-radius:11px;border:2px solid var(--border);cursor:pointer;text-align:center">
+      <div style="font-size:20px">🔴</div><div style="font-size:12px;font-weight:700;margin-top:3px">Je dois</div>
+      <div style="font-size:10px;color:var(--muted)">J'ai emprunté</div>
+    </div>
+    <div id="dtyp-omd" onclick="setDetteType('on-me-doit')" style="padding:12px;border-radius:11px;border:2px solid var(--border);cursor:pointer;text-align:center">
+      <div style="font-size:20px">🟢</div><div style="font-size:12px;font-weight:700;margin-top:3px">On me doit</div>
+      <div style="font-size:10px;color:var(--muted)">J'ai prêté</div>
+    </div>
+  </div>
+  <div class="field"><label id="dette-person-lbl">Créancier (qui tu dois)</label><input id="d-person" placeholder="Nom de la personne…"></div>
+  <div class="field"><label>Montant total (FCFA)</label><input id="d-montant" type="number" inputmode="numeric" placeholder="0" oninput="updDettePrev()"></div>
+  <div class="field"><label>Déjà remboursé (FCFA)</label><input id="d-remb" type="number" inputmode="numeric" placeholder="0" oninput="updDettePrev()"></div>
+  <div id="d-prev" style="display:none;background:var(--surf2);border-radius:9px;padding:9px;margin-bottom:11px;font-size:13px;line-height:1.9"></div>
+  <div class="field"><label>Motif / Description</label><input id="d-note" placeholder="Ex: Prêt maçonnerie, avance…"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px">
+    <div class="field" style="margin:0"><label>Date du prêt</label><input type="date" id="d-debut"></div>
+    <div class="field" style="margin:0"><label>Échéance remboursement</label><input type="date" id="d-echeance"></div>
+  </div>
+  <div class="togrow" onclick="togDetteRappel()" style="margin-bottom:11px">
+    <div><div style="font-size:13px;font-weight:600">🔔 Rappel à l'échéance</div><div style="font-size:11px;color:var(--muted)">Notification au démarrage</div></div>
+    <div class="tog on" id="tog-rappel"></div>
+  </div>
+  <button class="btn btn-g" style="width:100%;padding:13px;font-size:15px;border-radius:12px" onclick="saveDette()">✅ Enregistrer</button>
+</div>
+</div>
+
+<!-- PAIEMENT PARTIEL -->
+<div class="mbg" id="m-pay" style="display:none" onclick="closeMbg(event,'m-pay')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800">💵 Enregistrer un paiement</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-pay')">✕</button>
+  </div>
+  <div id="pay-info" style="background:var(--surf2);border-radius:11px;padding:11px;margin-bottom:13px;font-size:13px;line-height:1.9"></div>
+  <div class="field"><label>Montant payé (FCFA)</label><input id="pay-amt" type="number" inputmode="numeric" placeholder="0" oninput="updPayPrev()"></div>
+  <div id="pay-prev" style="background:var(--surf2);border-radius:9px;padding:9px;margin-bottom:11px;font-size:13px;display:none"></div>
+  <div class="field"><label>Note (optionnel)</label><input id="pay-note" placeholder="Ex: Virement Orange Money…"></div>
+  <button class="btn btn-g" style="width:100%;padding:13px;border-radius:12px" onclick="savePay()">✅ Confirmer</button>
+</div>
+</div>
+
+<!-- EXPORT -->
+<div class="mbg" id="m-export" style="display:none" onclick="closeMbg(event,'m-export')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800">📤 Partager mon rapport</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-export')">✕</button>
+  </div>
+
+  <!-- PÉRIODE -->
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📅 Choisir la période :</div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+    <button class="btn btn-gh" style="font-size:12px;padding:8px 12px" onclick="setPeriod('today');highlightPeriod(this)">Aujourd'hui</button>
+    <button class="btn btn-gh" style="font-size:12px;padding:8px 12px" onclick="setPeriod('week');highlightPeriod(this)">Cette semaine</button>
+    <button class="btn btn-gh" style="font-size:12px;padding:8px 12px" onclick="setPeriod('month');highlightPeriod(this)">Ce mois</button>
+    <button class="btn btn-gh" style="font-size:12px;padding:8px 12px" onclick="setPeriod('all');highlightPeriod(this)">Tout</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px">
+    <div class="field" style="margin:0"><label>Du</label><input type="date" id="ex-from"></div>
+    <div class="field" style="margin:0"><label>Au</label><input type="date" id="ex-to"></div>
+  </div>
+
+  <!-- 3 BOUTONS SIMPLES -->
+  <div style="display:flex;flex-direction:column;gap:10px">
+
+    <!-- BOUTON 1: PARTAGER (partage natif Android) -->
+    <button onclick="partagerRapport()" style="width:100%;padding:16px;border-radius:14px;background:var(--green);color:#0A1628;font-size:15px;font-weight:800;border:none;cursor:pointer;font-family:'Sora';display:flex;align-items:center;justify-content:center;gap:10px">
+      <span style="font-size:22px">📤</span>
+      <div style="text-align:left">
+        <div>Partager le rapport</div>
+        <div style="font-size:11px;font-weight:400;opacity:.8">WhatsApp, SMS, email…</div>
+      </div>
+    </button>
+
+    <!-- BOUTON 2: COPIER (pour coller où on veut) -->
+    <button onclick="copierRapport()" style="width:100%;padding:16px;border-radius:14px;background:rgba(74,158,255,.15);color:var(--blue);border:1px solid rgba(74,158,255,.3);font-size:15px;font-weight:800;cursor:pointer;font-family:'Sora';display:flex;align-items:center;justify-content:center;gap:10px">
+      <span style="font-size:22px">📋</span>
+      <div style="text-align:left">
+        <div>Copier le tableau</div>
+        <div style="font-size:11px;font-weight:400;opacity:.8">Colle dans WhatsApp ou notes</div>
+      </div>
+    </button>
+
+    <!-- BOUTON 3: EXCEL (pour ceux qui savent) -->
+    <button onclick="doExcel()" style="width:100%;padding:16px;border-radius:14px;background:rgba(0,200,150,.1);color:var(--green);border:1px solid rgba(0,200,150,.25);font-size:15px;font-weight:800;cursor:pointer;font-family:'Sora';display:flex;align-items:center;justify-content:center;gap:10px">
+      <span style="font-size:22px">📊</span>
+      <div style="text-align:left">
+        <div>Télécharger Excel</div>
+        <div style="font-size:11px;font-weight:400;opacity:.8">Ouvre avec WPS Office</div>
+      </div>
+    </button>
+
+    <!-- BOUTON 4: PDF -->
+    <button onclick="exportPDF()" style="width:100%;padding:16px;border-radius:14px;background:rgba(255,92,92,.1);color:var(--red);border:1px solid rgba(255,92,92,.3);font-size:15px;font-weight:800;cursor:pointer;font-family:'Sora';display:flex;align-items:center;justify-content:center;gap:10px">
+      <span style="font-size:22px">📄</span>
+      <div style="text-align:left">
+        <div>Rapport PDF</div>
+        <div style="font-size:11px;font-weight:400;opacity:.8">Tableau complet imprimable</div>
+      </div>
+    </button>
+
+  </div>
+
+  <!-- APERÇU (hidden, shown after copy/share) -->
+  <div id="wa-prev" style="display:none;margin-top:12px">
+    <textarea id="wa-txt" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--text);font-size:11px;font-family:'JetBrains Mono';height:160px;resize:none;outline:none"></textarea>
+    <button class="btn btn-g" style="width:100%;margin-top:7px;padding:12px" onclick="copyWA()">📋 Copier le texte</button>
+  </div>
+</div>
+</div>
+
+<!-- CONFIG -->
+<div class="mbg" id="m-config" style="display:none" onclick="closeMbg(event,'m-config')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800">⚙️ Paramètres</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-config')">✕</button>
+  </div>
+  <div class="field"><label>Mon prénom</label><input id="cfg-name"></div>
+  <div class="field"><label>Budget quotidien (FCFA)</label><input id="cfg-budget" type="number" inputmode="numeric"></div>
+  <button class="btn btn-g" style="width:100%;padding:13px;border-radius:12px;margin-bottom:8px" onclick="saveConfig()">💾 Sauvegarder</button>
+  <button class="btn btn-gh" style="width:100%;padding:11px;border-radius:12px;margin-bottom:12px" onclick="closeM('m-config');openPINSettings()">🔐 Code PIN (sécurité)</button>
+  <div style="padding:11px;background:rgba(255,92,92,.07);border:1px solid rgba(255,92,92,.2);border-radius:11px">
+    <div style="font-size:11px;color:var(--red);font-weight:700;margin-bottom:7px">⚠️ Zone danger</div>
+    <button class="btn btn-r" onclick="clearAll()">🗑 Effacer toutes les dépenses</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════════════════════
+const SK = {exp:'dep4_exp', cfg:'dep4_cfg', ppl:'dep4_ppl', det:'dep4_det'};
+
+const CATS = [
+  {id:'alimentation',lbl:'Alimentation',icon:'🍽️',col:'#E8522A'},
+  {id:'transport',lbl:'Transport',icon:'🚗',col:'#1565C0'},
+  {id:'logement',lbl:'Logement',icon:'🏠',col:'#7B1FA2'},
+  {id:'sante',lbl:'Santé',icon:'💊',col:'#D32F2F'},
+  {id:'education',lbl:'Éducation',icon:'📚',col:'#1976D2'},
+  {id:'communication',lbl:'Téléphone',icon:'📱',col:'#388E3C'},
+  {id:'loisirs',lbl:'Loisirs',icon:'🎉',col:'#F57C00'},
+  {id:'chantier',lbl:'Chantier',icon:'🏗️',col:'#8D5524'},
+  {id:'autre',lbl:'Autre',icon:'📦',col:'#546E7A'},
+];
+const PCOLS = ['#00C896','#F5A623','#4A9EFF','#FF5C5C','#A855F7','#10B981','#F97316','#EC4899','#6366F1','#14B8A6'];
+const PEMOJIS = ['👷','👨','👩','🧑','👦','🔧','⚡','🎨','📐','🚛','👔','💼','🤝','🧱','🪚'];
+
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let expenses=[], people=[], dettes=[];
+let config={myName:'Moi', budget:15000};
+let curTab='today', curDetTab='actif';
+let selCat='', isShared=false, splitRatio=50, selPersonId=null;
+let editExpId=null, editPersonId=null, editDetteId=null, payingDetteId=null;
+let selEmoji='👷', selColor=PCOLS[0];
+let detteType='je-dois', detteRappel=true;
+let tblSort={col:'date',asc:false};
+let filtPersonId=null;
+
+// ════════════════════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════════════════════
+function load(){
+  try{expenses=JSON.parse(localStorage.getItem(SK.exp)||'[]')}catch{expenses=[]}
+  try{people=JSON.parse(localStorage.getItem(SK.ppl)||'[]')}catch{people=[]}
+  try{dettes=JSON.parse(localStorage.getItem(SK.det)||'[]')}catch{dettes=[]}
+  try{config=Object.assign(config,JSON.parse(localStorage.getItem(SK.cfg)||'{}'))}catch{}
+}
+const saveE=()=>localStorage.setItem(SK.exp,JSON.stringify(expenses));
+const saveP=()=>localStorage.setItem(SK.ppl,JSON.stringify(people));
+const saveD=()=>localStorage.setItem(SK.det,JSON.stringify(dettes));
+const saveC=()=>localStorage.setItem(SK.cfg,JSON.stringify(config));
+
+// ════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════
+const today=()=>new Date().toISOString().slice(0,10);
+const getCat=id=>CATS.find(c=>c.id===id)||CATS[8];
+const getPerson=id=>people.find(p=>p.id===id)||null;
+const getDette=id=>dettes.find(d=>d.id===id)||null;
+function fmt(n){if(!n&&n!==0)return'—';return new Intl.NumberFormat('fr-FR').format(Math.round(n))+' FCFA'}
+function fmtN(n){return new Intl.NumberFormat('fr-FR').format(Math.round(n||0))}
+function dlbl(d){if(!d)return'';return new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',2400)}
+function closeM(id){document.getElementById(id).style.display='none'}
+function closeMbg(e,id){if(e.target===document.getElementById(id))closeM(id)}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+function go(name, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  if(name==='home') renderHome();
+  if(name==='equipe') renderEquipe();
+  if(name==='tableau') renderTableau();
+  if(name==='dettes') renderDettes();
+  if(name==='paie') renderPaie();
+  if(name==='ai' && !document.getElementById('ai-msgs').innerHTML.trim()) initAI();
+}
+
+// ════════════════════════════════════════════════════════
+//  HOME / DASHBOARD
+// ════════════════════════════════════════════════════════
+function renderHome(){
+  document.getElementById('nav-date').textContent=
+    new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const bi=document.getElementById('budget-inp');
+  if(bi&&parseFloat(bi.value)!==config.budget) bi.value=config.budget;
+  updateBudget();
+  renderPscroll();
+  renderList();
+}
+
+function updateBudget(){
+  const t=today();
+  const spent=expenses.filter(e=>e.date===t).reduce((s,e)=>s+(e.myShare??e.amount),0);
+  const left=config.budget-spent;
+  const pct=config.budget>0?Math.min(100,Math.round(spent/config.budget*100)):0;
+  const col=pct>=90?'var(--red)':pct>=70?'var(--gold)':'var(--green)';
+  document.getElementById('bpct').textContent=pct+'% consommé';
+  const bf=document.getElementById('bfill'); bf.style.width=pct+'%'; bf.style.background=col;
+  const st=document.getElementById('spent-today'); st.textContent=fmt(spent); st.style.color=col;
+  const lt=document.getElementById('left-today'); lt.textContent=fmt(Math.abs(left)); lt.style.color=left>=0?'var(--green)':'var(--red)';
+  document.getElementById('left-lbl').textContent=left>=0?'restant':'⚠️ DÉPASSÉ';
+  const owed=expenses.reduce((s,e)=>s+(e.colocShare||0),0);
+  document.getElementById('stat-owed').textContent=fmt(owed);
+  const ch=expenses.filter(e=>e.category==='chantier').reduce((s,e)=>s+e.amount,0);
+  document.getElementById('stat-chantier').textContent=fmt(ch);
+}
+
+function saveBudget(){
+  const v=parseFloat(document.getElementById('budget-inp').value);
+  if(v>0&&v!==config.budget){config.budget=v;saveC();updateBudget();toast('✅ Budget mis à jour')}
+}
+
+function renderPscroll(){
+  const t=today();
+  let h=`<div class="padd" onclick="openAddPerson()"><div style="font-size:21px">＋</div><div style="font-size:10px;font-weight:700">Ajouter</div></div>`;
+  // "Tous" card
+  const allSel=filtPersonId===null;
+  const allT=expenses.filter(e=>e.date===t).reduce((s,e)=>s+(e.myShare??e.amount),0);
+  h+=`<div class="pcard${allSel?' sel':''}" onclick="filtPerson(null)" style="border-color:${allSel?'var(--green)':'var(--border)'}">
+    <div class="pavatar" style="background:rgba(0,200,150,.15);color:var(--green)">🌐</div>
+    <div class="pname">Tous</div><div class="ptotal">${fmt(allT)}</div>
+  </div>`;
+  people.forEach(p=>{
+    const ps=filtPersonId===p.id;
+    const pt=expenses.filter(e=>e.date===t&&e.personId===p.id).reduce((s,e)=>s+e.amount,0);
+    h+=`<div class="pcard${ps?' sel':''}" onclick="filtPerson('${p.id}')" style="border-color:${ps?p.col:'var(--border)'}">
+      <div class="pavatar" style="background:${p.col}22;color:${p.col}">${p.emoji}</div>
+      <div class="pname">${p.name}</div><div class="ptotal">${pt?fmt(pt):'—'}</div>
+    </div>`;
+  });
+  document.getElementById('pscroll').innerHTML=h;
+}
+
+function filtPerson(id){filtPersonId=id;renderPscroll();renderList();}
+
+function getListData(){
+  const t=today(); const fd=document.getElementById('filt-date')?.value||'';
+  let list=[...expenses];
+  if(filtPersonId) list=list.filter(e=>e.personId===filtPersonId);
+  if(curTab==='today') list=list.filter(e=>e.date===(fd||t));
+  else if(curTab==='week'){const d=new Date();d.setDate(d.getDate()-6);list=list.filter(e=>new Date(e.date)>=d);if(fd)list=list.filter(e=>e.date===fd);}
+  else if(curTab==='shared'){list=list.filter(e=>e.shared);if(fd)list=list.filter(e=>e.date===fd);}
+  else if(curTab==='chantier'){list=list.filter(e=>e.category==='chantier');if(fd)list=list.filter(e=>e.date===fd);}
+  else if(fd) list=list.filter(e=>e.date===fd);
+  return list;
+}
+
+function renderList(){
+  const list=getListData();
+  const el=document.getElementById('exp-list');
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:26px;color:var(--muted);font-size:13px">Aucune dépense ici 🌿</div>';return;}
+  const groups={};
+  list.forEach(e=>{if(!groups[e.date])groups[e.date]=[];groups[e.date].push(e);});
+  el.innerHTML=Object.keys(groups).sort((a,b)=>b.localeCompare(a)).map(date=>{
+    const de=groups[date];
+    const dt=de.reduce((s,e)=>s+(e.myShare??e.amount),0);
+    return `<div style="display:flex;justify-content:space-between;padding:7px 0 3px;border-bottom:1px solid var(--border);margin-bottom:3px">
+      <span style="font-size:11px;color:var(--muted);font-weight:700">${dlbl(date)}</span>
+      <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--muted)">${fmt(dt)}</span>
+    </div>`+de.map(e=>{
+      const cat=getCat(e.category);
+      const per=e.personId?getPerson(e.personId):null;
+      return `<div class="exp-item">
+        <div class="exp-icon" style="background:${cat.col}22">${cat.icon}</div>
+        <div class="exp-info">
+          <div class="exp-name">${e.note||cat.lbl}</div>
+          <div class="exp-meta">${e.heure||''}${e.worker?' · 👷 '+e.worker:''}
+            ${per?`<span class="badge" style="background:${per.col}22;color:${per.col}">${per.emoji} ${per.name}</span>`:''}
+            ${e.shared?`<span class="badge" style="background:#1A3A5C;color:var(--gold)">Partagé</span>`:''}
+          </div>
+          ${e.shared?`<div style="font-size:10px;color:var(--gold);margin-top:1px">Ma part: ${fmt(e.myShare)}</div>`:''}
+        </div>
+        <div style="display:flex;align-items:center;gap:3px">
+          <div>
+            <div class="exp-amt" style="color:${cat.col}">${fmt(e.amount)}</div>
+            ${e.shared?`<div style="font-size:10px;color:var(--muted);text-align:right">${fmt(e.myShare)}</div>`:''}
+          </div>
+          <button class="iBtn" onclick="openEdit(${e.id})">✏️</button>
+          <button class="iBtn" onclick="delExp(${e.id})">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+  }).join('');
+}
+
+function setTab(tab, btn){
+  curTab=tab;
+  document.querySelectorAll('#s-home .tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  const isTableau = tab==='tableau';
+  const listCard = document.getElementById('list-card');
+  const tblView  = document.getElementById('tableau-view');
+  const dateFilt = document.getElementById('date-filt');
+  if(listCard) listCard.style.display = isTableau?'none':'block';
+  if(tblView)  tblView.style.display  = isTableau?'block':'none';
+  const showF = !isTableau && ['week','shared','chantier','all'].includes(tab);
+  if(dateFilt) dateFilt.style.display = showF?'flex':'none';
+  if(isTableau) renderTableau();
+  else renderList();
+}
+
+function sortTbl(col){
+  tblSort.asc = tblSort.col===col ? !tblSort.asc : false;
+  tblSort.col = col;
+  renderTableau();
+}
+function clearTblFilters(){
+  document.getElementById('tbl-search').value='';
+  document.getElementById('tbl-cat-filter').value='';
+  document.getElementById('tbl-date-filter').value='';
+  renderTableau();
+}
+function renderTableau(){
+  const q   = (document.getElementById('tbl-search')?.value||'').toLowerCase();
+  const cat = document.getElementById('tbl-cat-filter')?.value||'';
+  const date= document.getElementById('tbl-date-filter')?.value||'';
+  let list  = [...expenses];
+  if(q)    list=list.filter(e=>(e.note||'').toLowerCase().includes(q)||(e.worker||'').toLowerCase().includes(q)||getCat(e.category).lbl.toLowerCase().includes(q));
+  if(cat)  list=list.filter(e=>e.category===cat);
+  if(date) list=list.filter(e=>e.date===date);
+  list.sort((a,b)=>{
+    let va=tblSort.col==='amount'?a.amount:(a[tblSort.col]||'');
+    let vb=tblSort.col==='amount'?b.amount:(b[tblSort.col]||'');
+    if(va<vb)return tblSort.asc?-1:1;
+    if(va>vb)return tblSort.asc?1:-1;
+    return 0;
+  });
+  const grand = list.reduce((s,e)=>s+e.amount,0);
+  const myT   = list.reduce((s,e)=>s+(e.myShare??e.amount),0);
+  const colT  = list.reduce((s,e)=>s+(e.colocShare||0),0);
+  document.getElementById('tbl-totals').innerHTML=`
+    <div><div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono';color:var(--red)">${fmt(grand)}</div><div style="font-size:10px;color:var(--muted)">TOTAL (${list.length} lignes)</div></div>
+    <div><div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono';color:var(--green)">${fmt(myT)}</div><div style="font-size:10px;color:var(--muted)">MA PART</div></div>
+    ${colT>0?`<div><div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono';color:var(--gold)">${fmt(colT)}</div><div style="font-size:10px;color:var(--muted)">COLOC DOIT</div></div>`:''}`;
+  const tbody = document.getElementById('tbl-body');
+  if(!list.length){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Aucune dépense 🌿</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=list.map(e=>{
+    const cat=getCat(e.category);
+    const per=e.personId?getPerson(e.personId):null;
+    return `<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px;font-family:'JetBrains Mono';font-size:11px;color:var(--muted);white-space:nowrap">${e.date}</td>
+      <td style="padding:8px;font-family:'JetBrains Mono';font-size:11px;color:var(--muted)">${e.heure||'—'}</td>
+      <td style="padding:8px"><span style="background:${cat.col}22;padding:3px 7px;border-radius:6px;font-size:11px;white-space:nowrap">${cat.icon} ${cat.lbl}</span></td>
+      <td style="padding:8px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+        ${e.note||'—'}${e.worker?`<br><span style="font-size:10px;color:var(--orange)">👷 ${e.worker}</span>`:''}
+      </td>
+      <td style="padding:8px;text-align:right;font-family:'JetBrains Mono';font-weight:700;color:${cat.col};white-space:nowrap">
+        ${fmt(e.amount)}${e.shared?`<br><span style="font-size:10px;color:var(--gold)">${fmt(e.myShare)}</span>`:''}
+      </td>
+      <td style="padding:8px;text-align:center">
+        ${per?`<span style="background:${per.col}22;color:${per.col};padding:2px 6px;border-radius:99px;font-size:10px">${per.emoji}</span>`:
+          e.shared?`<span style="color:var(--gold);font-size:11px">🤝</span>`:'<span style="color:var(--muted);font-size:11px">—</span>'}
+      </td>
+      <td style="padding:8px;text-align:center;white-space:nowrap">
+        <button onclick="openEdit(${e.id})" style="background:transparent;border:none;cursor:pointer;font-size:13px;padding:3px">✏️</button>
+        <button onclick="delExp(${e.id})" style="background:transparent;border:none;cursor:pointer;font-size:13px;padding:3px">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  ADD / EDIT EXPENSE
+// ════════════════════════════════════════════════════════
+function openAdd(){
+  editExpId=null; selCat=''; isShared=false; splitRatio=50; selPersonId=null;
+  document.getElementById('add-title').textContent='Nouvelle dépense';
+  document.getElementById('add-save-btn').textContent='✅ Enregistrer';
+  document.getElementById('inp-amount').value='';
+  document.getElementById('inp-date').value=today();
+  document.getElementById('inp-heure').value=new Date().toTimeString().slice(0,5);
+  document.getElementById('inp-note').value='';
+  document.getElementById('inp-worker').value='';
+  document.getElementById('inp-task').value='';
+  document.getElementById('tog-shared').className='tog';
+  document.getElementById('split-section').style.display='none';
+  document.getElementById('chantier-extra').style.display='none';
+  buildQD(today()); buildCG(''); buildPC(null);
+  document.querySelectorAll('.spopt').forEach((e,i)=>{e.className='spopt'+(i===0?' sel':'')});
+  document.getElementById('m-add').style.display='flex';
+  setTimeout(()=>document.getElementById('inp-amount').focus(),200);
+}
+
+function openEdit(id){
+  const e=expenses.find(x=>x.id===id);if(!e)return;
+  editExpId=id; selCat=e.category; isShared=e.shared||false;
+  splitRatio=e.myShare&&e.amount?Math.round(e.myShare/e.amount*100):50; selPersonId=e.personId||null;
+  document.getElementById('add-title').textContent='✏️ Modifier la dépense';
+  document.getElementById('add-save-btn').textContent='💾 Sauvegarder';
+  document.getElementById('inp-amount').value=e.amount;
+  document.getElementById('inp-date').value=e.date;
+  document.getElementById('inp-heure').value=e.heure||'';
+  document.getElementById('inp-note').value=e.note||'';
+  document.getElementById('inp-worker').value=e.worker||'';
+  document.getElementById('inp-task').value=e.task||'';
+  document.getElementById('tog-shared').className='tog'+(isShared?' on':'');
+  document.getElementById('split-section').style.display=isShared?'block':'none';
+  document.getElementById('chantier-extra').style.display=e.category==='chantier'?'block':'none';
+  buildQD(e.date); buildCG(e.category); buildPC(e.personId||null);
+  if(isShared)updSplit();
+  document.getElementById('m-add').style.display='flex';
+  setTimeout(()=>document.getElementById('inp-amount').focus(),200);
+}
+
+function buildQD(sel){
+  const el=document.getElementById('qd'); el.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const lbl=i===0?"Auj.":i===1?"Hier":d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
+    const b=document.createElement('button');
+    b.className='qdbtn'+(ds===sel?' on':'');b.textContent=lbl;b.dataset.d=ds;
+    b.onclick=function(){document.getElementById('inp-date').value=this.dataset.d;document.querySelectorAll('.qdbtn').forEach(x=>x.className='qdbtn');this.className='qdbtn on';};
+    el.appendChild(b);
+  }
+}
+
+function buildCG(sel){
+  selCat=sel;
+  document.getElementById('cgrid').innerHTML=CATS.map(c=>
+    `<div class="citem${c.id===sel?' sel':''}" id="ci-${c.id}" onclick="selC('${c.id}')">
+      <div class="cemoji">${c.icon}</div><div class="clbl">${c.lbl}</div>
+    </div>`).join('');
+}
+
+function selC(id){
+  selCat=id;
+  document.querySelectorAll('.citem').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('ci-'+id)?.classList.add('sel');
+  document.getElementById('chantier-extra').style.display=id==='chantier'?'block':'none';
+}
+
+function buildPC(selId){
+  selPersonId=selId;
+  const f=document.getElementById('assign-field');
+  const el=document.getElementById('pchips');
+  if(!people.length){f.style.display='none';return;}
+  f.style.display='block';
+  el.innerHTML=people.map(p=>`<div class="pchip${p.id===selId?' sel':''}" id="pc-${p.id}"
+    style="${p.id===selId?`background:${p.col};border-color:${p.col};color:#0A1628`:''}"
+    onclick="togPC('${p.id}')">${p.emoji} ${p.name}</div>`).join('');
+}
+
+function togPC(id){
+  selPersonId=selPersonId===id?null:id;
+  document.querySelectorAll('.pchip').forEach(e=>{e.className='pchip';e.style.cssText='';});
+  if(selPersonId){
+    const p=getPerson(selPersonId);
+    const chip=document.getElementById('pc-'+selPersonId);
+    if(chip&&p){chip.className='pchip sel';chip.style.background=p.col;chip.style.borderColor=p.col;chip.style.color='#0A1628';}
+  }
+}
+
+function togShared(){
+  isShared=!isShared;
+  document.getElementById('tog-shared').className='tog'+(isShared?' on':'');
+  document.getElementById('split-section').style.display=isShared?'block':'none';
+  updSplit();
+}
+
+function setSplit(el,ratio){
+  splitRatio=ratio;
+  document.querySelectorAll('.spopt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');updSplit();
+}
+
+function updSplit(){
+  const amt=parseFloat(document.getElementById('inp-amount').value)||0;
+  if(!amt||!isShared)return;
+  const ms=Math.round(amt*splitRatio/100);
+  document.getElementById('split-prev').innerHTML=
+    `💙 <strong>${config.myName}</strong>: <span style="color:var(--green)">${fmt(ms)}</span> &nbsp;·&nbsp;
+     💛 <strong>Partenaire</strong>: <span style="color:var(--gold)">${fmt(amt-ms)}</span>`;
+}
+
+function saveExp(){
+  const amount=parseFloat(document.getElementById('inp-amount').value);
+  if(!amount||amount<=0){toast('❌ Montant invalide');return;}
+  if(!selCat){toast('❌ Choisis une catégorie');return;}
+  const myShare=isShared?Math.round(amount*splitRatio/100):amount;
+  const colocShare=isShared?amount-myShare:0;
+  const data={
+    date:document.getElementById('inp-date').value||today(),
+    heure:document.getElementById('inp-heure').value||'',
+    category:selCat, note:document.getElementById('inp-note').value||'',
+    amount, shared:isShared, myShare, colocShare,
+    worker:document.getElementById('inp-worker').value||'',
+    task:document.getElementById('inp-task').value||'',
+    personId:selPersonId||null,
+  };
+  if(editExpId){
+    const i=expenses.findIndex(e=>e.id===editExpId);
+    if(i!==-1) expenses[i]={...expenses[i],...data};
+    toast('✅ Dépense modifiée');
+  } else {
+    expenses.unshift({id:Date.now(),...data});
+    toast('✅ Dépense enregistrée');
+  }
+  saveE(); closeM('m-add'); renderHome();
+  if(document.getElementById('s-tableau').classList.contains('active')) renderTableau();
+}
+
+function delExp(id){
+  if(!confirm('Supprimer cette dépense ?'))return;
+  expenses=expenses.filter(e=>e.id!==id);
+  saveE(); renderHome();
+  if(document.getElementById('s-tableau').classList.contains('active')) renderTableau();
+  toast('🗑 Supprimé');
+}
+
+// ════════════════════════════════════════════════════════
+//  PEOPLE
+// ════════════════════════════════════════════════════════
+function openAddPerson(){
+  editPersonId=null; selEmoji='👷'; selColor=PCOLS[0];
+  document.getElementById('person-title').textContent='Nouvelle personne';
+  document.getElementById('per-name').value='';
+  document.getElementById('per-role').value='';
+  buildEmojiPick(); buildColorPick();
+  document.getElementById('m-person').style.display='flex';
+  setTimeout(()=>document.getElementById('per-name').focus(),200);
+}
+
+function openEditPerson(id){
+  const p=getPerson(id);if(!p)return;
+  editPersonId=id; selEmoji=p.emoji; selColor=p.col;
+  document.getElementById('person-title').textContent='✏️ Modifier';
+  document.getElementById('per-name').value=p.name;
+  document.getElementById('per-role').value=p.role||'';
+  buildEmojiPick(); buildColorPick();
+  document.getElementById('m-person').style.display='flex';
+}
+
+function buildEmojiPick(){
+  document.getElementById('emoji-pick').innerHTML=PEMOJIS.map(e=>
+    `<div onclick="selEmj('${e}')" style="width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border:2px solid ${e===selEmoji?'var(--green)':'var(--border)'};background:${e===selEmoji?'rgba(0,200,150,.1)':'transparent'}">${e}</div>`
+  ).join('');
+}
+function selEmj(e){selEmoji=e;buildEmojiPick();}
+
+function buildColorPick(){
+  document.getElementById('color-pick').innerHTML=PCOLS.map(c=>
+    `<div class="cdot${c===selColor?' sel':''}" style="background:${c}" onclick="selCol('${c}')"></div>`
+  ).join('');
+}
+function selCol(c){selColor=c;buildColorPick();}
+
+function savePerson(){
+  const name=document.getElementById('per-name').value.trim();
+  if(!name){toast('❌ Entre un nom');return;}
+  const data={name,role:document.getElementById('per-role').value.trim(),emoji:selEmoji,col:selColor};
+  if(editPersonId){
+    const i=people.findIndex(p=>p.id===editPersonId);
+    if(i!==-1) people[i]={...people[i],...data};
+    toast('✅ Modifié');
+  } else {
+    people.push({id:'p'+Date.now(),...data});
+    toast('✅ '+name+' ajouté(e)');
+  }
+  saveP(); closeM('m-person');
+  renderPscroll();
+  if(document.getElementById('s-equipe').classList.contains('active')) renderEquipe();
+}
+
+function renderEquipe(){
+  const el=document.getElementById('equipe-list');
+  if(!people.length){
+    el.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--muted)">
+      <div style="font-size:48px;margin-bottom:10px">👥</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:7px">Aucune personne</div>
+      <div style="font-size:12px">Ajoute des membres d'équipe, colocataires, travailleurs…</div>
+      <button class="btn btn-g" style="margin-top:14px;padding:11px 22px" onclick="openAddPerson()">＋ Ajouter</button>
+    </div>`;return;
+  }
+  el.innerHTML=people.map(p=>{
+    const pe=expenses.filter(e=>e.personId===p.id);
+    const pt=pe.reduce((s,e)=>s+e.amount,0);
+    const ptd=expenses.filter(e=>e.personId===p.id&&e.date===today()).reduce((s,e)=>s+e.amount,0);
+    const po=pe.reduce((s,e)=>s+(e.colocShare||0),0);
+    return `<div style="background:var(--surf);border:1px solid var(--border);border-radius:15px;padding:14px;margin-bottom:9px;cursor:pointer" onclick="openProfile('${p.id}')">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:10px">
+        <div style="width:50px;height:50px;border-radius:50%;background:${p.col}22;border:2px solid ${p.col};display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${p.emoji}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700">${p.name}</div>
+          <div style="font-size:12px;color:var(--muted)">${p.role||'—'}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:700;font-family:'JetBrains Mono';color:${p.col}">${fmt(pt)}</div>
+          <div style="font-size:10px;color:var(--muted)">${pe.length} dépense(s)</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+        <div style="background:var(--surf2);border-radius:8px;padding:7px;text-align:center">
+          <div style="font-size:12px;font-weight:700;font-family:'JetBrains Mono';color:var(--green)">${fmt(ptd)}</div>
+          <div style="font-size:9px;color:var(--muted)">AUJOURD'HUI</div>
+        </div>
+        <div style="background:var(--surf2);border-radius:8px;padding:7px;text-align:center">
+          <div style="font-size:12px;font-weight:700;font-family:'JetBrains Mono';color:var(--gold)">${fmt(po)}</div>
+          <div style="font-size:9px;color:var(--muted)">DÛ</div>
+        </div>
+        <div style="background:${p.col}22;border-radius:8px;padding:7px;text-align:center">
+          <div style="font-size:16px">📁</div>
+          <div style="font-size:9px;color:${p.col};font-weight:700">DOSSIER</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openProfile(id){
+  const p=getPerson(id);if(!p)return;
+  const pe=expenses.filter(e=>e.personId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const pt=pe.reduce((s,e)=>s+e.amount,0);
+  const ptd=pe.filter(e=>e.date===today()).reduce((s,e)=>s+e.amount,0);
+  const po=pe.reduce((s,e)=>s+(e.colocShare||0),0);
+  const byCat={};
+  pe.forEach(e=>{const c=getCat(e.category);if(!byCat[c.id])byCat[c.id]={c,t:0,n:0};byCat[c.id].t+=e.amount;byCat[c.id].n++;});
+  document.getElementById('profile-body').innerHTML=`
+    <div style="text-align:center;padding:18px 14px 12px;background:var(--surf);margin-bottom:1px">
+      <div style="width:68px;height:68px;border-radius:50%;background:${p.col}22;border:3px solid ${p.col};display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 8px">${p.emoji}</div>
+      <div style="font-size:19px;font-weight:800">${p.name}</div>
+      <div style="font-size:12px;color:var(--muted)">${p.role||'—'}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:10px 12px">
+      <div style="background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center">
+        <div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono';color:${p.col}">${fmt(pt)}</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:2px">TOTAL</div>
+      </div>
+      <div style="background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center">
+        <div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono';color:var(--green)">${fmt(ptd)}</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:2px">AUJOURD'HUI</div>
+      </div>
+      <div style="background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:9px;text-align:center">
+        <div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono';color:var(--gold)">${fmt(po)}</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:2px">DÛ</div>
+      </div>
+    </div>
+    ${Object.keys(byCat).length?`
+    <div class="sec">PAR CATÉGORIE</div>
+    <div style="padding:0 12px">
+      ${Object.values(byCat).sort((a,b)=>b.t-a.t).map(({c,t,n})=>`
+      <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <div style="width:30px;height:30px;border-radius:8px;background:${c.col}22;display:flex;align-items:center;justify-content:center;font-size:14px">${c.icon}</div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:600">${c.lbl}</div><div style="font-size:10px;color:var(--muted)">${n} dépense(s)</div></div>
+        <div style="font-family:'JetBrains Mono';font-size:12px;font-weight:700;color:${c.col}">${fmt(t)}</div>
+      </div>`).join('')}
+    </div>`:''}
+    <div class="sec">TOUTES LES DÉPENSES</div>
+    <div style="padding:0 12px 20px">
+      ${pe.length?pe.map(e=>{
+        const cat=getCat(e.category);
+        return `<div class="exp-item">
+          <div class="exp-icon" style="background:${cat.col}22">${cat.icon}</div>
+          <div class="exp-info">
+            <div class="exp-name">${e.note||cat.lbl}</div>
+            <div class="exp-meta">${e.date} ${e.heure||''}${e.task?' · '+e.task:''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:3px">
+            <div class="exp-amt" style="color:${cat.col}">${fmt(e.amount)}</div>
+            <button class="iBtn" onclick="openEdit(${e.id})">✏️</button>
+            <button class="iBtn" onclick="delExp(${e.id});openProfile('${id}')">🗑</button>
+          </div>
+        </div>`;
+      }).join(''):'<div style="text-align:center;padding:22px;color:var(--muted)">Aucune dépense</div>'}
+    </div>`;
+  document.getElementById('prof-edit').onclick=()=>openEditPerson(id);
+  document.getElementById('prof-del').onclick=()=>{
+    if(confirm('Supprimer '+p.name+' ?')){people=people.filter(pp=>pp.id!==id);saveP();go('equipe');toast('🗑 Supprimé')}
+  };
+  go('profile');
+}
+
+
+// ════════════════════════════════════════════════════════
+//  DETTES & PRÊTS
+// ════════════════════════════════════════════════════════
+function setDetteTab(tab, btn){
+  curDetTab=tab;
+  document.querySelectorAll('#s-dettes .tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  renderDettes();
+}
+
+function renderDettes(){
+  const actives=dettes.filter(d=>!d.solde);
+  const jd=actives.filter(d=>d.type==='je-dois');
+  const omd=actives.filter(d=>d.type==='on-me-doit');
+  const totJD=jd.reduce((s,d)=>s+(d.montant-(d.remb||0)),0);
+  const totOMD=omd.reduce((s,d)=>s+(d.montant-(d.remb||0)),0);
+  const net=totOMD-totJD;
+  document.getElementById('dettes-sub').textContent=`Situation nette : ${net>=0?'+':''}${fmtN(net)} FCFA`;
+
+  document.getElementById('dettes-bilan').innerHTML=`
+    <div style="background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.25);border-radius:11px;padding:11px">
+      <div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono';color:var(--red)">${fmt(totJD)}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">🔴 Je dois</div>
+    </div>
+    <div style="background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.25);border-radius:11px;padding:11px">
+      <div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono';color:var(--green)">${fmt(totOMD)}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">🟢 On me doit</div>
+    </div>
+    <div style="grid-column:span 2;padding:11px;border-radius:11px;border:1px solid ${net>=0?'rgba(0,200,150,.3)':'rgba(255,92,92,.3)'};background:${net>=0?'rgba(0,200,150,.06)':'rgba(255,92,92,.06)'}">
+      <span style="font-size:13px;color:var(--muted)">📊 Situation nette : </span>
+      <span style="font-size:18px;font-weight:800;font-family:'JetBrains Mono';color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)}</span>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">${net>=0?'✅ Tu es créditeur net':'⚠️ Tu es débiteur net'}</div>
+    </div>`;
+
+  // Alertes
+  const urgentes=dettes.filter(d=>{
+    if(d.solde||!d.rappel||!d.echeance)return false;
+    return Math.ceil((new Date(d.echeance)-new Date())/(86400000))<=3;
+  });
+  document.getElementById('dettes-alertes').innerHTML=urgentes.map(d=>{
+    const diff=Math.ceil((new Date(d.echeance)-new Date())/(86400000));
+    const restant=d.montant-(d.remb||0);
+    return `<div style="background:${diff<=0?'rgba(255,92,92,.1)':'rgba(245,166,35,.1)'};border:1px solid ${diff<=0?'rgba(255,92,92,.4)':'rgba(245,166,35,.4)'};border-radius:11px;padding:11px;margin-bottom:7px;display:flex;align-items:center;gap:9px">
+      <div style="font-size:20px">${diff<=0?'🚨':'⏰'}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">${d.type==='je-dois'?'Tu dois à '+d.person:d.person+' te doit'}</div>
+        <div style="font-size:12px;color:${diff<=0?'var(--red)':'var(--gold)'}">
+          ${diff<=0?'⚠️ Échu depuis '+Math.abs(diff)+'j':'⏳ '+diff+'j restant'} — <strong>${fmt(restant)}</strong>
+        </div>
+      </div>
+      <button onclick="openPay('${d.id}')" style="background:var(--green);border:none;border-radius:8px;padding:5px 9px;color:#0A1628;font-size:11px;font-weight:700;cursor:pointer">💵 Payer</button>
+    </div>`;
+  }).join('');
+
+  // List
+  let list=[...dettes];
+  if(curDetTab==='je-dois') list=list.filter(d=>d.type==='je-dois'&&!d.solde);
+  else if(curDetTab==='on-me-doit') list=list.filter(d=>d.type==='on-me-doit'&&!d.solde);
+  else if(curDetTab==='solde') list=list.filter(d=>d.solde);
+  else list=list.filter(d=>!d.solde);
+  list.sort((a,b)=>(a.echeance||'9999').localeCompare(b.echeance||'9999'));
+
+  const el=document.getElementById('dettes-list');
+  if(!list.length){el.innerHTML=`<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">${curDetTab==='solde'?'Aucune dette soldée ✅':'Aucune dette en cours 🎉'}</div>`;return;}
+  el.innerHTML=list.map(d=>{
+    const restant=d.montant-(d.remb||0);
+    const pct=Math.min(100,Math.round((d.remb||0)/d.montant*100));
+    const isJD=d.type==='je-dois';
+    const col=isJD?'var(--red)':'var(--green)';
+    const diff=d.echeance?Math.ceil((new Date(d.echeance)-new Date())/(86400000)):null;
+    const elbl=diff===null?'Pas d\'échéance':diff<0?`⚠️ Échu (${Math.abs(diff)}j)`:diff===0?'⏰ Aujourd\'hui !':diff<=7?`⏳ Dans ${diff}j`:`📅 ${d.echeance}`;
+    const ecol=diff===null?'var(--muted)':diff<=0?'var(--red)':diff<=7?'var(--gold)':'var(--muted)';
+    return `<div class="dcard" style="border:1px solid ${d.solde?'var(--border)':isJD?'rgba(255,92,92,.2)':'rgba(0,200,150,.2)'}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:2px">
+            <span style="font-size:15px">${isJD?'🔴':'🟢'}</span>
+            <span style="font-size:14px;font-weight:800">${d.person}</span>
+            ${d.solde?`<span style="background:rgba(0,200,150,.15);color:var(--green);font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px">✅ SOLDÉ</span>`:''}
+          </div>
+          <div style="font-size:12px;color:var(--muted)">${isJD?'Tu dois à '+d.person:d.person+' te doit'}</div>
+          ${d.note?`<div style="font-size:11px;color:var(--muted);font-style:italic;margin-top:1px">${d.note}</div>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:17px;font-weight:800;font-family:'JetBrains Mono';color:${col}">${fmt(restant)}</div>
+          <div style="font-size:10px;color:var(--muted)">/ ${fmt(d.montant)}</div>
+        </div>
+      </div>
+      ${!d.solde&&(d.remb||0)>0?`
+      <div style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:2px"><span>Remboursé: ${fmt(d.remb)}</span><span>${pct}%</span></div>
+        <div class="dprog"><div class="dprog-fill" style="width:${pct}%;background:${isJD?'var(--red)':'var(--green)'}"></div></div>
+      </div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:11px;color:${ecol};font-weight:600">${elbl}</span>
+        <span style="font-size:10px;color:var(--muted)">Depuis ${d.debut||'—'}</span>
+      </div>
+      ${!d.solde?`
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button onclick="openPay('${d.id}')" style="flex:1;padding:8px;border-radius:9px;background:${isJD?'rgba(255,92,92,.1)':'rgba(0,200,150,.1)'};border:1px solid ${isJD?'rgba(255,92,92,.3)':'rgba(0,200,150,.3)'};color:${col};font-size:12px;font-weight:700;cursor:pointer;font-family:'Sora'">
+          💵 ${isJD?'Rembourser':'Encaisser'}
+        </button>
+        <button onclick="solderDette('${d.id}')" style="padding:8px 11px;border-radius:9px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.25);color:var(--green);font-size:12px;font-weight:700;cursor:pointer">✅ Soldé</button>
+        <button onclick="editDetteOpen('${d.id}')" style="padding:8px 10px;border-radius:9px;background:var(--surf2);border:1px solid var(--border);color:var(--muted);font-size:12px;cursor:pointer">✏️</button>
+        <button onclick="delDette('${d.id}')" style="padding:8px 10px;border-radius:9px;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.2);color:var(--red);font-size:12px;cursor:pointer">🗑</button>
+      </div>`:`
+      <div style="display:flex;gap:6px">
+        <button onclick="rouvrirDette('${d.id}')" style="flex:1;padding:8px;border-radius:9px;background:var(--surf2);border:1px solid var(--border);color:var(--muted);font-size:12px;cursor:pointer">🔄 Rouvrir</button>
+        <button onclick="delDette('${d.id}')" style="padding:8px 10px;border-radius:9px;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.2);color:var(--red);font-size:12px;cursor:pointer">🗑</button>
+      </div>`}
+      ${d.hist&&d.hist.length?`
+      <div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:5px">HISTORIQUE</div>
+        ${d.hist.map(h=>`<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;color:var(--muted)">
+          <span>📅 ${h.date}${h.note?' — '+h.note:''}</span>
+          <span style="font-family:'JetBrains Mono';color:${isJD?'var(--red)':'var(--green)'};font-weight:600">${fmt(h.amt)}</span>
+        </div>`).join('')}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openAddDette(){
+  editDetteId=null; detteType='je-dois'; detteRappel=true;
+  document.getElementById('dette-title').textContent='Nouvelle dette / prêt';
+  document.getElementById('d-person').value='';
+  document.getElementById('d-montant').value='';
+  document.getElementById('d-remb').value='';
+  document.getElementById('d-note').value='';
+  document.getElementById('d-debut').value=today();
+  document.getElementById('d-echeance').value='';
+  document.getElementById('tog-rappel').className='tog on';
+  document.getElementById('d-prev').style.display='none';
+  setDetteType('je-dois');
+  document.getElementById('m-dette').style.display='flex';
+  setTimeout(()=>document.getElementById('d-person').focus(),200);
+}
+
+function editDetteOpen(id){
+  const d=getDette(id);if(!d)return;
+  editDetteId=id; detteType=d.type; detteRappel=d.rappel!==false;
+  document.getElementById('dette-title').textContent='✏️ Modifier';
+  document.getElementById('d-person').value=d.person;
+  document.getElementById('d-montant').value=d.montant;
+  document.getElementById('d-remb').value=d.remb||0;
+  document.getElementById('d-note').value=d.note||'';
+  document.getElementById('d-debut').value=d.debut||today();
+  document.getElementById('d-echeance').value=d.echeance||'';
+  document.getElementById('tog-rappel').className='tog'+(detteRappel?' on':'');
+  setDetteType(d.type); updDettePrev();
+  document.getElementById('m-dette').style.display='flex';
+}
+
+function setDetteType(type){
+  detteType=type;
+  const jd=document.getElementById('dtyp-jd'), omd=document.getElementById('dtyp-omd');
+  if(type==='je-dois'){
+    jd.style.borderColor='var(--red)';jd.style.background='rgba(255,92,92,.08)';
+    omd.style.borderColor='var(--border)';omd.style.background='transparent';
+    document.getElementById('dette-person-lbl').textContent='Créancier (qui tu dois)';
+  } else {
+    omd.style.borderColor='var(--green)';omd.style.background='rgba(0,200,150,.08)';
+    jd.style.borderColor='var(--border)';jd.style.background='transparent';
+    document.getElementById('dette-person-lbl').textContent='Débiteur (qui te doit)';
+  }
+}
+
+function updDettePrev(){
+  const m=parseFloat(document.getElementById('d-montant').value)||0;
+  const r=parseFloat(document.getElementById('d-remb').value)||0;
+  const el=document.getElementById('d-prev');
+  if(!m){el.style.display='none';return;}
+  el.style.display='block';
+  const rest=m-r;
+  el.innerHTML=`💵 Total: <strong>${fmt(m)}</strong><br>✅ Déjà payé: <strong style="color:var(--green)">${fmt(r)}</strong><br>${rest>0?`⏳ Reste: <strong style="color:var(--red)">${fmt(rest)}</strong>`:'🎉 Totalement remboursé !'}`;
+}
+
+function togDetteRappel(){
+  detteRappel=!detteRappel;
+  document.getElementById('tog-rappel').className='tog'+(detteRappel?' on':'');
+}
+
+function saveDette(){
+  const person=document.getElementById('d-person').value.trim();
+  const montant=parseFloat(document.getElementById('d-montant').value)||0;
+  if(!person){toast('❌ Entre un nom');return;}
+  if(!montant){toast('❌ Entre un montant');return;}
+  const remb=parseFloat(document.getElementById('d-remb').value)||0;
+  const data={
+    person, montant, remb, type:detteType,
+    note:document.getElementById('d-note').value.trim(),
+    debut:document.getElementById('d-debut').value,
+    echeance:document.getElementById('d-echeance').value,
+    rappel:detteRappel, solde:remb>=montant,
+  };
+  if(editDetteId){
+    const i=dettes.findIndex(d=>d.id===editDetteId);
+    if(i!==-1) dettes[i]={...dettes[i],...data};
+    toast('✅ Modifié');
+  } else {
+    dettes.unshift({id:'d'+Date.now(),...data, hist:remb>0?[{date:today(),amt:remb,note:'Initial'}]:[]});
+    toast('✅ '+(detteType==='je-dois'?'Dette':'Prêt')+' enregistré');
+  }
+  saveD(); closeM('m-dette'); renderDettes();
+}
+
+function openPay(id){
+  const d=getDette(id);if(!d)return;
+  payingDetteId=id;
+  const rest=d.montant-(d.remb||0);
+  document.getElementById('pay-info').innerHTML=`${d.type==='je-dois'?'🔴 Tu dois à':'🟢'} <strong>${d.person}</strong><br>Total: ${fmt(d.montant)} — Payé: ${fmt(d.remb||0)}<br><strong style="font-size:15px">Reste: ${fmt(rest)}</strong>`;
+  document.getElementById('pay-amt').value='';
+  document.getElementById('pay-note').value='';
+  document.getElementById('pay-prev').style.display='none';
+  document.getElementById('m-pay').style.display='flex';
+  setTimeout(()=>document.getElementById('pay-amt').focus(),200);
+}
+
+function updPayPrev(){
+  const d=getDette(payingDetteId);if(!d)return;
+  const amt=parseFloat(document.getElementById('pay-amt').value)||0;
+  const rest=d.montant-(d.remb||0)-amt;
+  const el=document.getElementById('pay-prev');
+  if(!amt){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML=`Reste après paiement: <strong style="color:${rest<=0?'var(--green)':'var(--red)'}">${fmt(Math.max(0,rest))}</strong>${rest<=0?' — 🎉 Soldé !':''}`;
+}
+
+function savePay(){
+  const d=getDette(payingDetteId);if(!d)return;
+  const amt=parseFloat(document.getElementById('pay-amt').value)||0;
+  if(!amt||amt<=0){toast('❌ Montant invalide');return;}
+  const note=document.getElementById('pay-note').value.trim();
+  d.remb=(d.remb||0)+amt;
+  if(!d.hist)d.hist=[];
+  d.hist.push({date:today(),amt,note});
+  if(d.remb>=d.montant){d.solde=true;toast('🎉 Soldé !');}else toast('✅ Paiement enregistré');
+  saveD(); closeM('m-pay'); renderDettes();
+}
+
+function solderDette(id){
+  const d=getDette(id);if(!d)return;
+  d.solde=true;if(!d.hist)d.hist=[];
+  d.hist.push({date:today(),amt:d.montant-(d.remb||0),note:'Soldé manuellement'});
+  d.remb=d.montant; saveD(); renderDettes(); toast('✅ Soldé !');
+}
+
+function rouvrirDette(id){
+  const d=getDette(id);if(!d)return;
+  d.solde=false; saveD(); renderDettes(); toast('🔄 Rouvert');
+}
+
+function delDette(id){
+  if(!confirm('Supprimer ?'))return;
+  dettes=dettes.filter(d=>d.id!==id);
+  saveD(); renderDettes(); toast('🗑 Supprimé');
+}
+
+function checkRappels(){
+  const urg=dettes.filter(d=>{
+    if(d.solde||!d.rappel||!d.echeance)return false;
+    return Math.ceil((new Date(d.echeance)-new Date())/(86400000))<=3;
+  });
+  if(!urg.length)return;
+  const b=document.createElement('div');
+  b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:200;background:#1a0a08;border-bottom:2px solid var(--red);padding:11px 14px;max-width:440px;margin:0 auto;cursor:pointer';
+  b.innerHTML=`<div style="display:flex;align-items:center;gap:9px">
+    <span style="font-size:18px">🚨</span>
+    <div style="flex:1"><div style="font-size:13px;font-weight:700;color:var(--red)">${urg.length} rappel(s) dette urgent(s)</div>
+    <div style="font-size:11px;color:var(--muted)">${urg.map(d=>d.person+' — '+fmt(d.montant-(d.remb||0))).join(' · ')}</div></div>
+    <button onclick="this.parentElement.parentElement.remove();go('dettes')" style="background:var(--red);border:none;border-radius:7px;padding:5px 9px;color:white;font-size:11px;font-weight:700;cursor:pointer">Voir</button>
+    <button onclick="this.parentElement.parentElement.remove()" style="background:transparent;border:none;color:var(--muted);font-size:17px;cursor:pointer">×</button>
+  </div>`;
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),8000);
+}
+
+function exportDettesWA(){
+  if(!dettes.length){toast('Aucune dette');return;}
+  const act=dettes.filter(d=>!d.solde);
+  const jd=act.filter(d=>d.type==='je-dois');
+  const omd=act.filter(d=>d.type==='on-me-doit');
+  const tJD=jd.reduce((s,d)=>s+(d.montant-(d.remb||0)),0);
+  const tOMD=omd.reduce((s,d)=>s+(d.montant-(d.remb||0)),0);
+  const net=tOMD-tJD;
+  const L=(s,n)=>String(s).substring(0,n).padEnd(n);
+  const R=(s,n)=>String(s).substring(0,n).padStart(n);
+  const S='─'.repeat(40);
+  let txt=`💰 *BILAN DETTES & PRÊTS*\n📅 ${new Date().toLocaleDateString('fr-FR')}\n`;
+  if(jd.length){
+    txt+=`\n🔴 *JE DOIS*\n\`\`\`\n${L('Créancier',20)}${R('Restant',16)}\n${S}\n`;
+    jd.forEach(d=>txt+=L(d.person,20)+R(fmtN(d.montant-(d.remb||0))+' F',16)+'\n');
+    txt+=S+'\n'+L('TOTAL',20)+R(fmtN(tJD)+' F',16)+'\n\`\`\`';
+  }
+  if(omd.length){
+    txt+=`\n\n🟢 *ON ME DOIT*\n\`\`\`\n${L('Débiteur',20)}${R('Restant',16)}\n${S}\n`;
+    omd.forEach(d=>txt+=L(d.person,20)+R(fmtN(d.montant-(d.remb||0))+' F',16)+'\n');
+    txt+=S+'\n'+L('TOTAL',20)+R(fmtN(tOMD)+' F',16)+'\n\`\`\`';
+  }
+  txt+=`\n\n📊 *Situation nette: ${net>=0?'+':''}${fmtN(net)} FCFA*\n${net>=0?'✅ Créditeur net':'⚠️ Débiteur net'}\n\n_D.E.P.E.N.S.E._`;
+  try{navigator.clipboard.writeText(txt).then(()=>{
+    toast('✅ Copié ! Ouvre WhatsApp');
+    setTimeout(()=>window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank'),800);
+  });}catch{window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+}
+
+// ════════════════════════════════════════════════════════
+//  EXPORT DÉPENSES
+// ════════════════════════════════════════════════════════
+function openExport(){
+  document.getElementById('ex-from').value=today();
+  document.getElementById('ex-to').value=today();
+  document.getElementById('wa-prev').style.display='none';
+  document.getElementById('m-export').style.display='flex';
+}
+function highlightPeriod(btn){
+  btn.closest('div').querySelectorAll('button').forEach(b=>{b.className='btn btn-gh';b.style.cssText='font-size:12px;padding:8px 12px';});
+  btn.style.background='var(--green)';btn.style.color='#0A1628';btn.style.borderColor='var(--green)';
+}
+
+function genRapportTexte(){
+  // Calls doWA logic but returns text directly
+  const list=getRange();
+  if(!list.length){toast('Aucune dépense dans cette période');return null;}
+  doWA();
+  return document.getElementById('wa-txt').value;
+}
+
+function partagerRapport(){
+  const texte = genRapportTexte();
+  if(!texte) return;
+  if(navigator.share){
+    navigator.share({title:'Rapport D.E.P.E.N.S.E.', text:texte})
+      .then(()=>toast('✅ Partagé !'))
+      .catch(()=>{}); // user cancelled
+  } else {
+    // Fallback: open WhatsApp directly
+    window.open('https://wa.me/?text='+encodeURIComponent(texte),'_blank');
+  }
+  document.getElementById('wa-prev').style.display='none';
+}
+
+function copierRapport(){
+  const texte = genRapportTexte();
+  if(!texte) return;
+  document.getElementById('wa-prev').style.display='none';
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(texte).then(()=>{
+      toast('✅ Copié ! Maintenant colle dans WhatsApp');
+    }).catch(()=>fallbackCopy(texte));
+  } else {
+    fallbackCopy(texte);
+  }
+}
+
+function fallbackCopy(texte){
+  const ta=document.createElement('textarea');
+  ta.value=texte;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');document.body.removeChild(ta);
+  toast('✅ Copié ! Colle dans WhatsApp');
+}
+
+function setPeriod(p){
+  const t=today();
+  if(p==='today'){document.getElementById('ex-from').value=t;document.getElementById('ex-to').value=t;}
+  else if(p==='week'){const d=new Date();d.setDate(d.getDate()-6);document.getElementById('ex-from').value=d.toISOString().slice(0,10);document.getElementById('ex-to').value=t;}
+  else if(p==='month'){const d=new Date();d.setDate(1);document.getElementById('ex-from').value=d.toISOString().slice(0,10);document.getElementById('ex-to').value=t;}
+  else{document.getElementById('ex-from').value='';document.getElementById('ex-to').value='';}
+}
+function getRange(){
+  const f=document.getElementById('ex-from').value, t=document.getElementById('ex-to').value;
+  if(!f&&!t)return expenses;
+  return expenses.filter(e=>(!f||e.date>=f)&&(!t||e.date<=t));
+}
+
+function doExcel(){
+  const list=getRange();
+  if(!list.length){toast('Aucune dépense');return;}
+  const f=document.getElementById('ex-from').value||'—';
+  const t=document.getElementById('ex-to').value||'—';
+  const wb=XLSX.utils.book_new();
+  const N=list.length;
+  const grand=list.reduce((s,e)=>s+e.amount,0);
+  const myT=list.reduce((s,e)=>s+(e.myShare??e.amount),0);
+  const colT=list.reduce((s,e)=>s+(e.colocShare||0),0);
+
+  // ── Feuille 1 : Toutes les dépenses
+  const rows=[
+    [`RAPPORT D.E.P.E.N.S.E.  —  Période : ${f} → ${t}`],
+    [],
+    ['N°','Date','Heure','Catégorie','Description','Personne','Rôle','Montant (FCFA)','Ma part (FCFA)','Part partenaire','Partagé ?','Travailleur','Tâche']
+  ];
+  list.sort((a,b)=>a.date.localeCompare(b.date)).forEach((e,i)=>{
+    const cat=getCat(e.category);
+    const per=e.personId?getPerson(e.personId):null;
+    rows.push([i+1,e.date,e.heure||'',cat.lbl,e.note||'',per?per.name:'',per?per.role||'':'',e.amount,e.myShare??e.amount,e.colocShare||0,e.shared?'Oui':'Non',e.worker||'',e.task||'']);
+  });
+  rows.push([]);
+  rows.push(['','','','','',`TOTAL (${N} dépenses)`,'',grand,myT,colT,'','','']);
+  const ws1=XLSX.utils.aoa_to_sheet(rows);
+  ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:12}}];
+  ws1['!cols']=[{wch:4},{wch:12},{wch:7},{wch:14},{wch:24},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:9},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(wb,ws1,'📋 Toutes dépenses');
+
+  // ── Feuille 2 : Par jour
+  const byDay={};
+  list.forEach(e=>{if(!byDay[e.date])byDay[e.date]={d:e.date,tot:0,myT:0,colT:0,n:0};byDay[e.date].tot+=e.amount;byDay[e.date].myT+=(e.myShare??e.amount);byDay[e.date].colT+=(e.colocShare||0);byDay[e.date].n++;});
+  const dr=[['Date','Nb dépenses','Total (FCFA)','Ma part (FCFA)','Part partenaire (FCFA)']];
+  Object.values(byDay).sort((a,b)=>a.d.localeCompare(b.d)).forEach(d=>dr.push([d.d,d.n,d.tot,d.myT,d.colT]));
+  dr.push([]);dr.push([`TOTAL (${Object.keys(byDay).length} jours)`,N,grand,myT,colT]);
+  const ws2=XLSX.utils.aoa_to_sheet(dr);ws2['!cols']=[{wch:14},{wch:14},{wch:16},{wch:16},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws2,'📅 Par Jour');
+
+  // ── Feuille 3 : Par catégorie
+  const byCat={};
+  list.forEach(e=>{const c=getCat(e.category);if(!byCat[c.id])byCat[c.id]={lbl:c.lbl,tot:0,n:0};byCat[c.id].tot+=e.amount;byCat[c.id].n++;});
+  const cr=[['Catégorie','Nb dépenses','Total (FCFA)','% du total']];
+  Object.values(byCat).sort((a,b)=>b.tot-a.tot).forEach(c=>cr.push([c.lbl,c.n,c.tot,grand>0?parseFloat((c.tot/grand*100).toFixed(1)):0]));
+  cr.push([]);cr.push(['TOTAL',N,grand,'100%']);
+  const ws3=XLSX.utils.aoa_to_sheet(cr);ws3['!cols']=[{wch:16},{wch:14},{wch:16},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws3,'🏷️ Par Catégorie');
+
+  // ── Feuille 4 : Par personne
+  if(people.length){
+    const pr=[['Personne','Rôle','Nb dépenses','Total (FCFA)','Part partenaire (FCFA)']];
+    people.forEach(p=>{
+      const pe=list.filter(e=>e.personId===p.id);
+      if(!pe.length)return;
+      pr.push([p.name,p.role||'',pe.length,pe.reduce((s,e)=>s+e.amount,0),pe.reduce((s,e)=>s+(e.colocShare||0),0)]);
+    });
+    const noP=list.filter(e=>!e.personId);
+    if(noP.length)pr.push(['(Non attribué)','—',noP.length,noP.reduce((s,e)=>s+e.amount,0),noP.reduce((s,e)=>s+(e.colocShare||0),0)]);
+    const ws4=XLSX.utils.aoa_to_sheet(pr);ws4['!cols']=[{wch:18},{wch:16},{wch:14},{wch:16},{wch:20}];
+    XLSX.utils.book_append_sheet(wb,ws4,'👥 Par Personne');
+  }
+
+  // ── Feuille 5 : Chantier
+  const ch=list.filter(e=>e.category==='chantier');
+  if(ch.length){
+    const chr=[['Date','Heure','Travailleur','Tâche / Poste','Montant (FCFA)','Description']];
+    ch.sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>chr.push([e.date,e.heure||'',e.worker||'—',e.task||'—',e.amount,e.note||'']));
+    chr.push([]);chr.push(['','','','TOTAL',ch.reduce((s,e)=>s+e.amount,0),'']);
+    const ws5=XLSX.utils.aoa_to_sheet(chr);ws5['!cols']=[{wch:12},{wch:7},{wch:18},{wch:22},{wch:16},{wch:24}];
+    XLSX.utils.book_append_sheet(wb,ws5,'🏗️ Chantier');
+  }
+
+  XLSX.writeFile(wb,`DEPENSE_${f}_${t}.xlsx`);
+  toast('📊 Excel téléchargé !');
+}
+
+function doCSV(){
+  const list=getRange();
+  if(!list.length){toast('Aucune dépense');return;}
+  let csv='Date,Heure,Catégorie,Description,Personne,Montant FCFA,Ma Part,Partagé,Travailleur,Tâche\n';
+  list.forEach(e=>{
+    const cat=getCat(e.category);
+    const per=e.personId?getPerson(e.personId):null;
+    csv+=[e.date,e.heure||'',cat.lbl,(e.note||'').replace(/,/g,' '),per?per.name:'',e.amount,e.myShare??e.amount,e.shared?'Oui':'Non',(e.worker||'').replace(/,/g,' '),(e.task||'').replace(/,/g,' ')].join(',')+'\n';
+  });
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`DEPENSE_${document.getElementById('ex-from').value||'all'}.csv`;a.click();
+  toast('🟢 CSV prêt pour Google Sheets !');
+}
+
+function doWA(){
+  const list=getRange();
+  if(!list.length){toast('Aucune dépense');return;}
+  const f=document.getElementById('ex-from').value;
+  const t2=document.getElementById('ex-to').value;
+  list.sort((a,b)=>a.date.localeCompare(b.date));
+  const grand=list.reduce((s,e)=>s+e.amount,0);
+  const myT=list.reduce((s,e)=>s+(e.myShare??e.amount),0);
+  const colT=list.reduce((s,e)=>s+(e.colocShare||0),0);
+
+  const byDay={};
+  list.forEach(e=>{if(!byDay[e.date])byDay[e.date]=[];byDay[e.date].push(e);});
+
+  let txt='📊 *RAPPORT D.E.P.E.N.S.E.*\n';
+  txt+='📅 '+( f||'—')+' → '+(t2||'—')+'\n';
+  txt+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+
+  Object.entries(byDay).forEach(([date,exps])=>{
+    const dt=exps.reduce((s,e)=>s+e.amount,0);
+    const dl=new Date(date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+    txt+='📅 *'+dl+'*  —  *'+fmtN(dt)+' FCFA*\n';
+    exps.forEach(e=>{
+      const cat=getCat(e.category);
+      const per=e.personId?getPerson(e.personId):null;
+      txt+='  '+cat.icon+' '+(e.note||cat.lbl);
+      if(per) txt+=' ['+per.name+']';
+      if(e.worker) txt+=' ('+e.worker+')';
+      txt+='  →  *'+fmtN(e.amount)+' F*';
+      if(e.shared) txt+='\n     _(ma part: '+fmtN(e.myShare)+' F)_';
+      txt+='\n';
+    });
+    txt+='\n';
+  });
+
+  txt+='━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+  txt+='💰 *TOTAL : '+fmtN(grand)+' FCFA* ('+list.length+' dépenses)\n';
+  if(myT!==grand) txt+='💙 Ma part nette : *'+fmtN(myT)+' FCFA*\n';
+  if(colT>0) txt+='💛 '+(config.colocName||'Coloc')+' doit : *'+fmtN(colT)+' FCFA*\n';
+
+  const byCat={};
+  list.forEach(e=>{const c=getCat(e.category);if(!byCat[c.lbl])byCat[c.lbl]={tot:0,n:0,icon:c.icon};byCat[c.lbl].tot+=e.amount;byCat[c.lbl].n++;});
+  txt+='\n*📊 Par catégorie :*\n';
+  Object.entries(byCat).sort((a,b)=>b[1].tot-a[1].tot).forEach(([k,v])=>{
+    const pct=grand>0?Math.round(v.tot/grand*100):0;
+    txt+='  '+v.icon+' '+k+' : *'+fmtN(v.tot)+' F* ('+pct+'%)\n';
+  });
+
+  const pExp=people.filter(p=>list.some(e=>e.personId===p.id));
+  if(pExp.length){
+    txt+='\n*👥 Par personne :*\n';
+    pExp.forEach(p=>{
+      const pe=list.filter(e=>e.personId===p.id);
+      txt+='  '+p.emoji+' '+p.name+' : *'+fmtN(pe.reduce((s,e)=>s+e.amount,0))+' F* ('+pe.length+' dép.)\n';
+    });
+  }
+
+  txt+='\n_D.E.P.E.N.S.E._';
+  document.getElementById('wa-txt').value=txt;
+  document.getElementById('wa-prev').style.display='block';
+}
+
+
+function doColoc(){
+  const list=getRange().filter(e=>e.shared);
+  if(!list.length){toast('Aucune dépense partagée');return;}
+  const colT=list.reduce((s,e)=>s+(e.colocShare||0),0);
+  const S='─'.repeat(40);
+  let txt=`🤝 *BILAN PARTAGÉ D.E.P.E.N.S.E.*\n📅 ${document.getElementById('ex-from').value} → ${document.getElementById('ex-to').value}\n\n`;
+  txt+=`\`\`\`\n${S}\n${'Description'.padEnd(22)}${'Total'.padStart(9)}${'Ma Part'.padStart(9)}\n${S}\n`;
+  list.forEach(e=>{
+    const desc=(e.note||getCat(e.category).lbl).substring(0,21);
+    txt+=desc.padEnd(22)+fmtN(e.amount).padStart(9)+fmtN(e.myShare).padStart(9)+'\n';
+  });
+  txt+=S+'\n'+'TOTAL DÛ PAR PARTENAIRES'.padEnd(22)+fmtN(colT).padStart(18)+'\n\`\`\`\n';
+  txt+=`\n💛 *Total à régler: ${fmt(colT)}*`;
+  document.getElementById('wa-txt').value=txt;
+  document.getElementById('wa-prev').style.display='block';
+}
+
+function copyWA(){
+  const ta=document.getElementById('wa-txt'); ta.select();
+  try{navigator.clipboard.writeText(ta.value);toast('✅ Copié !');}
+  catch{document.execCommand('copy');toast('✅ Copié !');}
+}
+
+// ════════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════════
+function openConfig(){
+  document.getElementById('cfg-name').value=config.myName;
+  document.getElementById('cfg-budget').value=config.budget;
+  document.getElementById('m-config').style.display='flex';
+}
+function saveConfig(){
+  config.myName=document.getElementById('cfg-name').value||'Moi';
+  config.budget=parseFloat(document.getElementById('cfg-budget').value)||15000;
+  saveC(); closeM('m-config'); renderHome(); toast('✅ Sauvegardé');
+}
+function clearAll(){
+  if(confirm('Effacer TOUTES les dépenses ?')){
+    expenses=[];saveE();renderHome();toast('🗑 Données effacées');closeM('m-config');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  IA ASSISTANT
+// ════════════════════════════════════════════════════════
+let aiHistory=[], aiLoading=false;
+
+function buildCtx(){
+  const t=today();
+  const te=expenses.filter(e=>e.date===t);
+  const wago=new Date();wago.setDate(wago.getDate()-6);
+  const we=expenses.filter(e=>new Date(e.date)>=wago);
+  const byCat={};expenses.forEach(e=>{const c=getCat(e.category);if(!byCat[c.lbl])byCat[c.lbl]=0;byCat[c.lbl]+=e.amount;});
+  const pSum=people.map(p=>{const pe=expenses.filter(e=>e.personId===p.id);return `${p.name}(${p.role||'?'}): ${pe.length} dépenses, ${pe.reduce((s,e)=>s+e.amount,0)} FCFA`;}).join('\n');
+  const dSum=dettes.filter(d=>!d.solde).map(d=>`${d.type==='je-dois'?'Je dois à':''+d.person+' me doit'} ${d.person}: ${fmtN(d.montant-(d.remb||0))} FCFA`).join('\n');
+  return `Tu es un assistant financier expert pour un gestionnaire de chantier et entrepreneur africain basé à Yaoundé, Cameroun. Réponds en français, sois direct et pratique. Max 150 mots.
+
+DONNÉES ACTUELLES:
+📅 Aujourd'hui (${t}): ${te.reduce((s,e)=>s+(e.myShare??e.amount),0)} FCFA / ${config.budget} FCFA budget (${te.length} dépenses)
+📅 Semaine: ${we.reduce((s,e)=>s+(e.myShare??e.amount),0)} FCFA (${we.length} dépenses)
+👥 Équipe: ${people.length} personnes — ${pSum||'aucune'}
+💰 Dettes actives: ${dSum||'aucune'}
+📊 Par catégorie (total): ${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+': '+v+' FCFA').join(', ')||'aucune'}
+🏗️ Total chantier: ${expenses.filter(e=>e.category==='chantier').reduce((s,e)=>s+e.amount,0)} FCFA`;
+}
+
+function initAI(){
+  const t=today();
+  const spent=expenses.filter(e=>e.date===t).reduce((s,e)=>s+(e.myShare??e.amount),0);
+  const pct=config.budget>0?Math.round(spent/config.budget*100):0;
+  addBubble(`Bonjour ${config.myName} ! 👋\n\n${pct>=90?'🔴':pct>=70?'🟡':'🟢'} Aujourd'hui : **${fmtN(spent)} FCFA** dépensés sur **${fmtN(config.budget)} FCFA** (${pct}%).\n\nPose-moi n'importe quelle question sur tes finances ou utilise les raccourcis rapides !`,'ai');
+}
+
+async function sendAI(){
+  const inp=document.getElementById('ai-inp');
+  const msg=inp.value.trim();
+  if(!msg||aiLoading)return;
+  inp.value='';
+  document.getElementById('ai-send').style.opacity='.4';
+  await askAI(msg);
+  document.getElementById('ai-send').style.opacity='1';
+}
+
+function aiQuick(msg){askAI(msg);}
+
+async function askAI(userMsg){
+  if(aiLoading)return;
+  aiLoading=true;
+  addBubble(userMsg,'user');
+  const tid='t'+Date.now();
+  const msgs=document.getElementById('ai-msgs');
+  msgs.innerHTML+=`<div id="${tid}" style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+    <div style="width:30px;height:30px;border-radius:50%;background:rgba(0,200,150,.15);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🤖</div>
+    <div style="background:var(--surf2);border:1px solid var(--border);border-radius:12px;padding:9px 12px"><span class="aidot"></span><span class="aidot"></span><span class="aidot"></span></div>
+  </div>`;
+  msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:400,
+        system:buildCtx(),
+        messages:[...aiHistory.slice(-10).map(m=>({role:m.r,content:m.c})),{role:'user',content:userMsg}]
+      })
+    });
+    const data=await res.json();
+    // Handle API errors clearly
+    if(data.error){
+      document.getElementById(tid)?.remove();
+      const errMsg = data.error.type==='authentication_error'
+        ? '🔑 Clé API manquante. Cette fonctionnalité nécessite une configuration supplémentaire.'
+        : '❌ Erreur API : '+data.error.message;
+      addBubble(errMsg,'ai');
+    } else {
+      const reply=data.content?.[0]?.text||'Désolé, réponse vide.';
+      document.getElementById(tid)?.remove();
+      addBubble(reply,'ai');
+      aiHistory.push({r:'user',c:userMsg},{r:'assistant',c:reply});
+      if(aiHistory.length>20)aiHistory=aiHistory.slice(-20);
+    }
+  }catch(e){
+    document.getElementById(tid)?.remove();
+    addBubble('❌ Erreur de connexion. Vérifie que tu as internet et réessaie.','ai');
+  }
+  aiLoading=false;
+}
+
+function addBubble(text,type){
+  const msgs=document.getElementById('ai-msgs');
+  const formatted=text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  if(type==='ai'){
+    msgs.innerHTML+=`<div style="display:flex;align-items:flex-start;gap:7px;margin-bottom:8px">
+      <div style="width:30px;height:30px;border-radius:50%;background:rgba(0,200,150,.15);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🤖</div>
+      <div class="aibubble ai">${formatted}</div>
+    </div>`;
+  } else {
+    msgs.innerHTML+=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><div class="aibubble user">${formatted}</div></div>`;
+  }
+  msgs.scrollTo({top:msgs.scrollHeight,behavior:'smooth'});
+}
+
+function clearAI(){aiHistory=[];document.getElementById('ai-msgs').innerHTML='';initAI();}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+function dayReset(){
+  const last=localStorage.getItem('dep4_day')||'';
+  const t=today();
+  if(last&&last!==t)toast('🌅 Nouveau jour ! Compteur remis à zéro');
+  localStorage.setItem('dep4_day',t);
+}
+
+// ════ MIGRATION DEPUIS ANCIENNE VERSION ══════════════════
+function migrateOldData(){
+  // Already migrated?
+  if(localStorage.getItem('dep4_migrated')) return;
+
+  let migrated = false;
+
+  // Migrate expenses from v2
+  const oldExp = localStorage.getItem('depense_v2_expenses');
+  if(oldExp){
+    try{
+      const old = JSON.parse(oldExp);
+      if(old.length > 0 && expenses.length === 0){
+        expenses = old;
+        saveE();
+        migrated = true;
+      }
+    }catch(e){}
+  }
+
+  // Migrate config from v2
+  const oldCfg = localStorage.getItem('depense_v2_config');
+  if(oldCfg){
+    try{
+      const old = JSON.parse(oldCfg);
+      config = Object.assign(config, old);
+      saveC();
+    }catch(e){}
+  }
+
+  localStorage.setItem('dep4_migrated','1');
+  if(migrated) toast('✅ Tes anciennes données ont été récupérées !');
+}
+
+// ════ WHATSAPP — FORMAT TABLEAU ══════════════════════════
+
+
+load();
+migrateOldData();
+dayReset();
+renderHome();
+checkRappels();
+</script>
+<!-- ══════════════════════════════════
+  PIN OVERLAY (premier écran)
+══════════════════════════════════ -->
+<div id="pin-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:999;flex-direction:column;align-items:center;justify-content:center;max-width:440px;margin:0 auto">
+  <div style="font-size:48px;margin-bottom:12px">🔐</div>
+  <div style="font-size:20px;font-weight:800;margin-bottom:6px" id="pin-title">D.E.P.E.N.S.E.</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:28px" id="pin-sub">Entre ton code PIN</div>
+  <div style="display:flex;gap:12px;margin-bottom:24px" id="pin-dots">
+    <div style="width:14px;height:14px;border-radius:50%;background:var(--border)" id="pd0"></div>
+    <div style="width:14px;height:14px;border-radius:50%;background:var(--border)" id="pd1"></div>
+    <div style="width:14px;height:14px;border-radius:50%;background:var(--border)" id="pd2"></div>
+    <div style="width:14px;height:14px;border-radius:50%;background:var(--border)" id="pd3"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:240px">
+    <button class="pin-btn" onclick="pinPress('1')">1</button>
+    <button class="pin-btn" onclick="pinPress('2')">2</button>
+    <button class="pin-btn" onclick="pinPress('3')">3</button>
+    <button class="pin-btn" onclick="pinPress('4')">4</button>
+    <button class="pin-btn" onclick="pinPress('5')">5</button>
+    <button class="pin-btn" onclick="pinPress('6')">6</button>
+    <button class="pin-btn" onclick="pinPress('7')">7</button>
+    <button class="pin-btn" onclick="pinPress('8')">8</button>
+    <button class="pin-btn" onclick="pinPress('9')">9</button>
+    <div></div>
+    <button class="pin-btn" onclick="pinPress('0')">0</button>
+    <button class="pin-btn" onclick="pinDel()" style="font-size:18px">⌫</button>
+  </div>
+  <button id="pin-skip" onclick="pinSkip()" style="margin-top:24px;background:transparent;border:none;color:var(--muted);font-size:12px;cursor:pointer;font-family:'Sora'">Continuer sans PIN</button>
+</div>
+
+<!-- ══════════════════════════════════
+  SCREEN: PAIE CHANTIER
+══════════════════════════════════ -->
+<div class="screen" id="s-paie">
+  <div class="nav">
+    <div class="nav-row">
+      <div><div class="nav-title">🏗️ Gestion Paie</div><div class="nav-sub" id="paie-sub">Chantier</div></div>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-gh" style="padding:6px 9px;font-size:12px" onclick="exportPaiePDF()">📄 PDF</button>
+        <button class="btn btn-g" style="padding:6px 12px;font-size:12px" onclick="openAddOuvrier()">＋ Ouvrier</button>
+      </div>
+    </div>
+  </div>
+  <div class="scroll" style="padding:12px">
+    <!-- Résumé global -->
+    <div id="paie-bilan" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
+    <!-- Liste ouvriers -->
+    <div id="paie-list"></div>
+  </div>
+  <div class="bot-nav">
+    <button class="bn" onclick="go('home',this)"><span class="bn-icon">🏠</span><span class="bn-lbl">ACCUEIL</span></button>
+    <button class="bn" onclick="go('dettes',this)"><span class="bn-icon">💰</span><span class="bn-lbl">DETTES</span></button>
+    <button class="bn bn-plus" onclick="openAdd()"><span class="bn-icon">＋</span><span class="bn-lbl">AJOUTER</span></button>
+    <button class="bn" onclick="go('equipe',this)"><span class="bn-icon">👥</span><span class="bn-lbl">ÉQUIPE</span></button>
+    <button class="bn on" onclick="go('paie',this)"><span class="bn-icon">🏗️</span><span class="bn-lbl">PAIE</span></button>
+    <button class="bn" onclick="go('ai',this)"><span class="bn-icon">🤖</span><span class="bn-lbl">IA</span></button>
+  </div>
+</div>
+
+<!-- ════ MODAL: OUVRIER ════ -->
+<div class="mbg" id="m-ouvrier" style="display:none" onclick="closeMbg(event,'m-ouvrier')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800" id="ouvrier-title">Nouvel ouvrier</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-ouvrier')">✕</button>
+  </div>
+  <div class="field"><label>Nom complet</label><input id="ouv-nom" placeholder="Ex: Jean Mbarga, Ali..."></div>
+  <div class="field"><label>Poste / Rôle</label><input id="ouv-poste" placeholder="Ex: Maçon, Électricien, Manœuvre..."></div>
+  <div class="field"><label>Salaire de base (FCFA / mois)</label><input id="ouv-salaire" type="number" inputmode="numeric" placeholder="0"></div>
+  <div class="field"><label>Téléphone (optionnel)</label><input id="ouv-tel" type="tel" placeholder="6XXXXXXXX" inputmode="numeric"></div>
+  <button class="btn btn-g" style="width:100%;padding:13px;font-size:15px;border-radius:12px" onclick="saveOuvrier()">✅ Enregistrer</button>
+</div>
+</div>
+
+<!-- ════ MODAL: PAIEMENT OUVRIER ════ -->
+<div class="mbg" id="m-paie-action" style="display:none" onclick="closeMbg(event,'m-paie-action')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="font-size:16px;font-weight:800" id="pa-title">Paiement</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-paie-action')">✕</button>
+  </div>
+  <div id="pa-info" style="background:var(--surf2);border-radius:11px;padding:11px;margin-bottom:12px;font-size:13px;line-height:1.9"></div>
+  <!-- TYPE -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px">
+    <div id="pat-avance" onclick="setPaieType('avance')" style="padding:10px;border-radius:10px;border:2px solid var(--border);cursor:pointer;text-align:center">
+      <div style="font-size:18px">💵</div><div style="font-size:12px;font-weight:700;margin-top:3px">Avance</div>
+    </div>
+    <div id="pat-solde" onclick="setPaieType('solde')" style="padding:10px;border-radius:10px;border:2px solid var(--border);cursor:pointer;text-align:center">
+      <div style="font-size:18px">✅</div><div style="font-size:12px;font-weight:700;margin-top:3px">Paiement final</div>
+    </div>
+  </div>
+  <div class="field"><label>Montant (FCFA)</label><input id="pa-montant" type="number" inputmode="numeric" placeholder="0" oninput="updPaPreview()"></div>
+  <div id="pa-preview" style="background:var(--surf2);border-radius:9px;padding:9px;margin-bottom:11px;font-size:13px;display:none"></div>
+  <div class="field"><label>Note (optionnel)</label><input id="pa-note" placeholder="Ex: Semaine du 10 mars..."></div>
+  <button class="btn btn-g" style="width:100%;padding:13px;border-radius:12px" onclick="savePaieAction()">✅ Confirmer</button>
+</div>
+</div>
+
+<!-- ════ MODAL: PIN SETTINGS ════ -->
+<div class="mbg" id="m-pin" style="display:none" onclick="closeMbg(event,'m-pin')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="mhandle"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h2 style="font-size:16px;font-weight:800">🔐 Code PIN</h2>
+    <button class="btn btn-gh" style="padding:5px 11px" onclick="closeM('m-pin')">✕</button>
+  </div>
+  <div id="pin-current-wrap" class="field" style="display:none"><label>PIN actuel</label><input id="pin-current" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+  <div class="field"><label id="pin-new-lbl">Nouveau PIN (4 chiffres)</label><input id="pin-new" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+  <div class="field"><label>Confirmer le PIN</label><input id="pin-confirm" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+  <button class="btn btn-g" style="width:100%;padding:13px;border-radius:12px;margin-bottom:8px" onclick="savePIN()">💾 Activer le PIN</button>
+  <button id="pin-disable-btn" class="btn btn-r" style="width:100%;padding:11px;border-radius:12px;display:none" onclick="disablePIN()">🗑 Désactiver le PIN</button>
+</div>
+</div>
+
+<style>
+.pin-btn{padding:0;width:100%;height:64px;border-radius:14px;background:var(--surf);border:1px solid var(--border);color:var(--text);font-size:22px;font-weight:700;cursor:pointer;font-family:'JetBrains Mono';transition:all .15s}
+.pin-btn:active{background:var(--green);color:#0A1628;transform:scale(.94)}
+.ocard{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:9px}
+</style>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  PIN SYSTEM
+// ════════════════════════════════════════════════════════
+let pinBuffer = '';
+let pinMode = 'unlock'; // 'unlock' | 'setup-first' | 'setup-confirm'
+let pinTemp = '';
+
+function initPIN(){
+  const hasPin = localStorage.getItem('dep_pin');
+  if(hasPin){
+    const overlay = document.getElementById('pin-overlay');
+    overlay.style.display = 'flex';
+    document.getElementById('pin-title').textContent = 'D.E.P.E.N.S.E.';
+    document.getElementById('pin-sub').textContent = 'Entre ton code PIN';
+    document.getElementById('pin-skip').style.display = 'none';
+    pinMode = 'unlock';
+  }
+  // No PIN? Skip directly
+}
+
+function pinPress(digit){
+  if(pinBuffer.length >= 4) return;
+  pinBuffer += digit;
+  updatePinDots();
+  if(pinBuffer.length === 4) setTimeout(checkPin, 150);
+}
+
+function pinDel(){
+  pinBuffer = pinBuffer.slice(0,-1);
+  updatePinDots();
+}
+
+function updatePinDots(){
+  for(let i=0;i<4;i++){
+    const dot = document.getElementById('pd'+i);
+    dot.style.background = i < pinBuffer.length ? 'var(--green)' : 'var(--border)';
+  }
+}
+
+function checkPin(){
+  const stored = localStorage.getItem('dep_pin');
+  if(pinMode === 'unlock'){
+    if(pinBuffer === stored){
+      document.getElementById('pin-overlay').style.display = 'none';
+      pinBuffer = '';
+      updatePinDots();
+    } else {
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pin-sub').textContent = '❌ PIN incorrect, réessaie';
+      document.getElementById('pin-sub').style.color = 'var(--red)';
+      setTimeout(()=>{
+        document.getElementById('pin-sub').textContent = 'Entre ton code PIN';
+        document.getElementById('pin-sub').style.color = '';
+      }, 1200);
+    }
+  }
+}
+
+function pinSkip(){
+  document.getElementById('pin-overlay').style.display = 'none';
+}
+
+// PIN Settings modal
+function openPINSettings(){
+  const hasPin = !!localStorage.getItem('dep_pin');
+  document.getElementById('pin-current-wrap').style.display = hasPin ? 'block' : 'none';
+  document.getElementById('pin-disable-btn').style.display = hasPin ? 'block' : 'none';
+  document.getElementById('pin-new-lbl').textContent = hasPin ? 'Nouveau PIN' : 'Créer un PIN (4 chiffres)';
+  document.getElementById('pin-current').value = '';
+  document.getElementById('pin-new').value = '';
+  document.getElementById('pin-confirm').value = '';
+  document.getElementById('m-pin').style.display = 'flex';
+}
+
+function savePIN(){
+  const hasPin = !!localStorage.getItem('dep_pin');
+  if(hasPin){
+    const current = document.getElementById('pin-current').value;
+    if(current !== localStorage.getItem('dep_pin')){
+      toast('❌ PIN actuel incorrect'); return;
+    }
+  }
+  const newPin = document.getElementById('pin-new').value;
+  const confirm = document.getElementById('pin-confirm').value;
+  if(newPin.length !== 4 || !/^\d{4}$/.test(newPin)){ toast('❌ PIN = 4 chiffres'); return; }
+  if(newPin !== confirm){ toast('❌ PINs différents'); return; }
+  localStorage.setItem('dep_pin', newPin);
+  closeM('m-pin');
+  toast('✅ PIN activé !');
+}
+
+function disablePIN(){
+  if(confirm('Désactiver le PIN ?')){
+    localStorage.removeItem('dep_pin');
+    closeM('m-pin');
+    toast('🔓 PIN désactivé');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  PAIE CHANTIER
+// ════════════════════════════════════════════════════════
+const SK_OUV = 'dep4_ouvriers';
+let ouvriers = [];
+let editOuvId = null;
+let paieActionId = null;
+let paieType = 'avance';
+
+function loadOuvriers(){ try{ ouvriers=JSON.parse(localStorage.getItem(SK_OUV)||'[]') }catch{ ouvriers=[] } }
+function saveOuvriers(){ localStorage.setItem(SK_OUV, JSON.stringify(ouvriers)) }
+function getOuvrier(id){ return ouvriers.find(o=>o.id===id)||null }
+
+function renderPaie(){
+  const totalSalaires = ouvriers.reduce((s,o)=>s+o.salaire,0);
+  const totalPaye = ouvriers.reduce((s,o)=>s+(o.paiements||[]).reduce((ss,p)=>ss+p.montant,0),0);
+  const totalRestant = ouvriers.reduce((s,o)=>{
+    const paye = (o.paiements||[]).reduce((ss,p)=>ss+p.montant,0);
+    return s + Math.max(0, o.salaire - paye);
+  },0);
+
+  document.getElementById('paie-sub').textContent = ouvriers.length + ' ouvrier(s)';
+  document.getElementById('paie-bilan').innerHTML = `
+    <div style="background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.25);border-radius:11px;padding:11px">
+      <div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono';color:var(--green)">${fmt(totalSalaires)}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">💼 Masse salariale</div>
+    </div>
+    <div style="background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.25);border-radius:11px;padding:11px">
+      <div style="font-size:15px;font-weight:800;font-family:'JetBrains Mono';color:var(--gold)">${fmt(totalPaye)}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">✅ Déjà payé</div>
+    </div>
+    <div style="grid-column:span 2;padding:11px;border-radius:11px;background:rgba(255,92,92,.06);border:1px solid rgba(255,92,92,.25)">
+      <span style="font-size:13px;color:var(--muted)">⏳ Reste à payer : </span>
+      <span style="font-size:18px;font-weight:800;font-family:'JetBrains Mono';color:var(--red)">${fmt(totalRestant)}</span>
+    </div>`;
+
+  const el = document.getElementById('paie-list');
+  if(!ouvriers.length){
+    el.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--muted)">
+      <div style="font-size:48px;margin-bottom:10px">👷</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px">Aucun ouvrier</div>
+      <div style="font-size:12px">Ajoute tes travailleurs pour gérer leur paie</div>
+      <button class="btn btn-g" style="margin-top:14px;padding:11px 22px" onclick="openAddOuvrier()">＋ Ajouter un ouvrier</button>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = ouvriers.map(o=>{
+    const paye = (o.paiements||[]).reduce((s,p)=>s+p.montant,0);
+    const restant = Math.max(0, o.salaire - paye);
+    const pct = o.salaire > 0 ? Math.min(100, Math.round(paye/o.salaire*100)) : 0;
+    const col = pct >= 100 ? 'var(--green)' : pct >= 50 ? 'var(--gold)' : 'var(--red)';
+    return `<div class="ocard">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:800">👷 ${o.nom}</div>
+          <div style="font-size:12px;color:var(--muted)">${o.poste||'—'}${o.tel?' · 📞 '+o.tel:''}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:16px;font-weight:800;font-family:'JetBrains Mono';color:${col}">${fmt(restant)}</div>
+          <div style="font-size:10px;color:var(--muted)">reste / ${fmt(o.salaire)}</div>
+        </div>
+      </div>
+      <!-- BARRE PROGRESSION -->
+      <div style="height:7px;background:var(--surf2);border-radius:99px;overflow:hidden;margin-bottom:5px">
+        <div style="height:100%;width:${pct}%;background:${col};border-radius:99px;transition:width .5s"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:10px">
+        <span>Payé: ${fmt(paye)} (${pct}%)</span>
+        <span>${pct>=100?'✅ Soldé':'⏳ En cours'}</span>
+      </div>
+      <!-- ACTIONS -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button onclick="openPaieAction('${o.id}')" style="flex:1;padding:8px;border-radius:9px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);color:var(--green);font-size:12px;font-weight:700;cursor:pointer;font-family:'Sora'">
+          💵 Enregistrer paiement
+        </button>
+        <button onclick="editOuvrierOpen('${o.id}')" style="padding:8px 10px;border-radius:9px;background:var(--surf2);border:1px solid var(--border);color:var(--muted);font-size:12px;cursor:pointer">✏️</button>
+        <button onclick="deleteOuvrier('${o.id}')" style="padding:8px 10px;border-radius:9px;background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.2);color:var(--red);font-size:12px;cursor:pointer">🗑</button>
+      </div>
+      <!-- HISTORIQUE PAIEMENTS -->
+      ${o.paiements&&o.paiements.length?`
+      <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;margin-bottom:6px">HISTORIQUE</div>
+        ${o.paiements.map(p=>`<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:var(--muted)">
+          <span>${p.type==='avance'?'💵 Avance':'✅ Final'} — ${p.date}${p.note?' ('+p.note+')':''}</span>
+          <span style="font-family:'JetBrains Mono';color:var(--green);font-weight:600">${fmt(p.montant)}</span>
+        </div>`).join('')}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openAddOuvrier(){
+  editOuvId = null;
+  document.getElementById('ouvrier-title').textContent = 'Nouvel ouvrier';
+  document.getElementById('ouv-nom').value = '';
+  document.getElementById('ouv-poste').value = '';
+  document.getElementById('ouv-salaire').value = '';
+  document.getElementById('ouv-tel').value = '';
+  document.getElementById('m-ouvrier').style.display = 'flex';
+  setTimeout(()=>document.getElementById('ouv-nom').focus(),200);
+}
+
+function editOuvrierOpen(id){
+  const o = getOuvrier(id); if(!o) return;
+  editOuvId = id;
+  document.getElementById('ouvrier-title').textContent = '✏️ Modifier';
+  document.getElementById('ouv-nom').value = o.nom;
+  document.getElementById('ouv-poste').value = o.poste||'';
+  document.getElementById('ouv-salaire').value = o.salaire;
+  document.getElementById('ouv-tel').value = o.tel||'';
+  document.getElementById('m-ouvrier').style.display = 'flex';
+}
+
+function saveOuvrier(){
+  const nom = document.getElementById('ouv-nom').value.trim();
+  const salaire = parseFloat(document.getElementById('ouv-salaire').value)||0;
+  if(!nom){ toast('❌ Entre un nom'); return; }
+  if(!salaire){ toast('❌ Entre un salaire'); return; }
+  const data = { nom, poste: document.getElementById('ouv-poste').value.trim(), salaire, tel: document.getElementById('ouv-tel').value.trim() };
+  if(editOuvId){
+    const i = ouvriers.findIndex(o=>o.id===editOuvId);
+    if(i!==-1) ouvriers[i] = {...ouvriers[i], ...data};
+    toast('✅ Modifié');
+  } else {
+    ouvriers.push({id:'o'+Date.now(), ...data, paiements:[]});
+    toast('✅ '+nom+' ajouté');
+  }
+  saveOuvriers(); closeM('m-ouvrier'); renderPaie();
+}
+
+function deleteOuvrier(id){
+  if(!confirm('Supprimer cet ouvrier ?')) return;
+  ouvriers = ouvriers.filter(o=>o.id!==id);
+  saveOuvriers(); renderPaie(); toast('🗑 Supprimé');
+}
+
+function openPaieAction(id){
+  const o = getOuvrier(id); if(!o) return;
+  paieActionId = id; paieType = 'avance';
+  const paye = (o.paiements||[]).reduce((s,p)=>s+p.montant,0);
+  const restant = Math.max(0, o.salaire - paye);
+  document.getElementById('pa-title').textContent = '💵 ' + o.nom;
+  document.getElementById('pa-info').innerHTML = `
+    👷 <strong>${o.nom}</strong> — ${o.poste||'—'}<br>
+    Salaire: ${fmt(o.salaire)} — Payé: ${fmt(paye)}<br>
+    <strong style="font-size:15px;color:var(--green)">Reste: ${fmt(restant)}</strong>`;
+  document.getElementById('pa-montant').value = '';
+  document.getElementById('pa-note').value = '';
+  document.getElementById('pa-preview').style.display = 'none';
+  setPaieType('avance');
+  document.getElementById('m-paie-action').style.display = 'flex';
+  setTimeout(()=>document.getElementById('pa-montant').focus(),200);
+}
+
+function setPaieType(type){
+  paieType = type;
+  const av = document.getElementById('pat-avance');
+  const so = document.getElementById('pat-solde');
+  if(type==='avance'){
+    av.style.borderColor='var(--green)'; av.style.background='rgba(0,200,150,.08)';
+    so.style.borderColor='var(--border)'; so.style.background='transparent';
+  } else {
+    so.style.borderColor='var(--green)'; so.style.background='rgba(0,200,150,.08)';
+    av.style.borderColor='var(--border)'; av.style.background='transparent';
+    // Auto-fill restant
+    const o = getOuvrier(paieActionId);
+    if(o){
+      const paye=(o.paiements||[]).reduce((s,p)=>s+p.montant,0);
+      document.getElementById('pa-montant').value = Math.max(0,o.salaire-paye);
+      updPaPreview();
+    }
+  }
+}
+
+function updPaPreview(){
+  const o = getOuvrier(paieActionId); if(!o) return;
+  const amt = parseFloat(document.getElementById('pa-montant').value)||0;
+  const paye = (o.paiements||[]).reduce((s,p)=>s+p.montant,0);
+  const apres = o.salaire - paye - amt;
+  const el = document.getElementById('pa-preview');
+  if(!amt){ el.style.display='none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = `Après paiement: <strong style="color:${apres<=0?'var(--green)':'var(--gold)'}">${fmt(Math.max(0,apres))}</strong>${apres<=0?' — 🎉 Soldé !':''}`;
+}
+
+function savePaieAction(){
+  const o = getOuvrier(paieActionId); if(!o) return;
+  const amt = parseFloat(document.getElementById('pa-montant').value)||0;
+  if(!amt||amt<=0){ toast('❌ Montant invalide'); return; }
+  if(!o.paiements) o.paiements = [];
+  o.paiements.push({ date:today(), montant:amt, type:paieType, note:document.getElementById('pa-note').value.trim() });
+  saveOuvriers(); closeM('m-paie-action'); renderPaie();
+  toast('✅ Paiement enregistré');
+}
+
+// ════════════════════════════════════════════════════════
+//  EXPORT PDF
+// ════════════════════════════════════════════════════════
+function exportPDF(){
+  const list = getRange();
+  const from = document.getElementById('ex-from').value || today();
+  const to   = document.getElementById('ex-to').value || today();
+  if(!list.length){toast('Aucune dépense');return;}
+
+  list.sort((a,b)=>a.date.localeCompare(b.date)||(a.heure||'').localeCompare(b.heure||''));
+
+  const grand = list.reduce((s,e)=>s+e.amount,0);
+  const myT   = list.reduce((s,e)=>s+(e.myShare??e.amount),0);
+  const colT  = list.reduce((s,e)=>s+(e.colocShare||0),0);
+
+  // Résumé par catégorie
+  const byCat={};
+  list.forEach(e=>{const c=getCat(e.category);if(!byCat[c.lbl])byCat[c.lbl]={tot:0,n:0,icon:c.icon};byCat[c.lbl].tot+=e.amount;byCat[c.lbl].n++;});
+
+  // Par personne
+  const byPer={};
+  list.forEach(e=>{
+    if(!e.personId)return;
+    const p=getPerson(e.personId);if(!p)return;
+    if(!byPer[p.id])byPer[p.id]={name:p.name,role:p.role||'',tot:0,n:0};
+    byPer[p.id].tot+=e.amount;byPer[p.id].n++;
+  });
+
+  // Lignes tableau groupées par jour
+  const byDay={};
+  list.forEach(e=>{if(!byDay[e.date])byDay[e.date]=[];byDay[e.date].push(e);});
+
+  const tableRows = Object.entries(byDay).map(([date,exps])=>{
+    const dt=exps.reduce((s,e)=>s+e.amount,0);
+    const dateLabel = new Date(date+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const dayRows = exps.map(e=>{
+      const cat=getCat(e.category);
+      const per=e.personId?getPerson(e.personId):null;
+      return `<tr>
+        <td>${e.date}</td>
+        <td>${e.heure||'—'}</td>
+        <td><span class="cat-badge" style="background:${cat.col}22;color:${cat.col}">${cat.icon} ${cat.lbl}</span></td>
+        <td>${e.note||'—'}${e.worker?`<br><small style="color:#888">👷 ${e.worker}</small>`:''}</td>
+        <td>${per?`<span class="per-badge">${per.emoji} ${per.name}</span>`:'—'}</td>
+        <td class="num">${fmtN(e.amount)} FCFA${e.shared?`<br><small style="color:#F5A623">Ma part: ${fmtN(e.myShare)} F</small>`:''}</td>
+      </tr>`;
+    }).join('');
+    return `<tr class="day-header"><td colspan="6">📅 ${dateLabel} — <strong>${fmtN(dt)} FCFA</strong></td></tr>${dayRows}`;
+  }).join('');
+
+  const catRows = Object.entries(byCat).sort((a,b)=>b[1].tot-a[1].tot).map(([lbl,v])=>
+    `<tr><td>${v.icon} ${lbl}</td><td class="num">${v.n}</td><td class="num"><strong>${fmtN(v.tot)} FCFA</strong></td><td class="num">${grand>0?Math.round(v.tot/grand*100)+'%':'—'}</td></tr>`
+  ).join('');
+
+  const perRows = Object.values(byPer).sort((a,b)=>b.tot-a.tot).map(p=>
+    `<tr><td>${p.name}</td><td>${p.role}</td><td class="num">${p.n}</td><td class="num"><strong>${fmtN(p.tot)} FCFA</strong></td></tr>`
+  ).join('');
+
+  const ouvrierRows = ouvriers.map(o=>{
+    const paye=(o.paiements||[]).reduce((s,p)=>s+p.montant,0);
+    const rest=Math.max(0,o.salaire-paye);
+    return `<tr>
+      <td>${o.nom}</td><td>${o.poste||'—'}</td><td>${o.tel||'—'}</td>
+      <td class="num">${fmtN(o.salaire)}</td>
+      <td class="num" style="color:green">${fmtN(paye)}</td>
+      <td class="num" style="color:${rest>0?'#c00':'green'};font-weight:700">${fmtN(rest)}</td>
+      <td style="border-bottom:1px solid #ccc;min-width:70px"></td>
+    </tr>`;
+  }).join('');
+
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>D.E.P.E.N.S.E. — ${from} → ${to}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;font-size:12px;color:#111;padding:16px;max-width:900px;margin:0 auto}
+  h1{color:#00C896;font-size:20px;border-bottom:3px solid #00C896;padding-bottom:8px;margin-bottom:14px}
+  h2{font-size:13px;color:#0a4d3c;margin:18px 0 7px;padding-left:8px;border-left:4px solid #00C896;text-transform:uppercase;letter-spacing:.5px}
+  .summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .sbox{border:1px solid #00C896;border-radius:8px;padding:10px 14px;min-width:110px}
+  .sval{font-size:17px;font-weight:700;color:#00C896}
+  .slbl{font-size:9px;color:#888;margin-top:2px;text-transform:uppercase}
+  table{width:100%;border-collapse:collapse;margin-bottom:14px}
+  th{background:#0a4d3c;color:white;padding:7px 8px;text-align:left;font-size:11px;font-weight:700}
+  td{padding:5px 8px;border-bottom:1px solid #eee;vertical-align:top}
+  tr:hover td{background:#f5fdf9}
+  .day-header td{background:#e8f8f2;font-weight:700;color:#0a4d3c;font-size:12px;padding:6px 8px}
+  .total-row td{background:#00C896;color:#0a1628;font-weight:700;padding:7px 8px}
+  .num{text-align:right;font-family:monospace;white-space:nowrap}
+  .cat-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;white-space:nowrap}
+  .per-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;background:#e8f0fe;color:#1a73e8}
+  small{font-size:10px}
+  @media print{
+    body{padding:8px;font-size:11px}
+    h1{font-size:16px}
+    .no-print{display:none}
+    tr{page-break-inside:avoid}
+  }
+</style></head><body>
+
+<div class="no-print" style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px;margin-bottom:14px;font-size:12px">
+  💡 <strong>Pour imprimer ou sauvegarder en PDF :</strong> appuie sur le bouton <strong>Imprimer</strong> de ton navigateur → choisis "Enregistrer en PDF"
+  <button onclick="window.print()" style="margin-left:10px;padding:6px 14px;background:#00C896;color:#0a1628;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px">🖨️ Imprimer / PDF</button>
+</div>
+
+<h1>📊 Rapport D.E.P.E.N.S.E.</h1>
+<p style="color:#666;font-size:11px;margin-bottom:14px">Généré le ${new Date().toLocaleDateString('fr-FR')} · ${config.myName} · Période : ${from} → ${to}</p>
+
+<div class="summary">
+  <div class="sbox"><div class="sval">${fmtN(grand)} FCFA</div><div class="slbl">Total dépenses</div></div>
+  <div class="sbox"><div class="sval">${fmtN(myT)} FCFA</div><div class="slbl">Ma part nette</div></div>
+  ${colT>0?`<div class="sbox"><div class="sval" style="color:#F5A623">${fmtN(colT)} FCFA</div><div class="slbl">${config.colocName||'Coloc'} doit</div></div>`:''}
+  <div class="sbox"><div class="sval">${list.length}</div><div class="slbl">Transactions</div></div>
+</div>
+
+<h2>📋 Détail des dépenses</h2>
+<table>
+  <thead><tr>
+    <th>Date</th><th>Heure</th><th>Catégorie</th><th>Description</th><th>Personne</th><th style="text-align:right">Montant</th>
+  </tr></thead>
+  <tbody>
+    ${tableRows}
+    <tr class="total-row">
+      <td colspan="4">TOTAL (${list.length} transactions)</td>
+      <td></td>
+      <td class="num">${fmtN(grand)} FCFA</td>
+    </tr>
+    ${myT!==grand?`<tr class="total-row" style="background:#1a6b4a"><td colspan="4">MA PART NETTE</td><td></td><td class="num">${fmtN(myT)} FCFA</td></tr>`:''}
+  </tbody>
+</table>
+
+${Object.keys(byCat).length?`
+<h2>🏷️ Résumé par catégorie</h2>
+<table>
+  <thead><tr><th>Catégorie</th><th style="text-align:right">Nb</th><th style="text-align:right">Total</th><th style="text-align:right">%</th></tr></thead>
+  <tbody>${catRows}<tr class="total-row"><td>TOTAL</td><td class="num">${list.length}</td><td class="num">${fmtN(grand)} FCFA</td><td class="num">100%</td></tr></tbody>
+</table>`:''}
+
+${Object.keys(byPer).length?`
+<h2>👥 Résumé par personne</h2>
+<table>
+  <thead><tr><th>Nom</th><th>Rôle</th><th style="text-align:right">Nb dépenses</th><th style="text-align:right">Total</th></tr></thead>
+  <tbody>${perRows}</tbody>
+</table>`:''}
+
+${ouvriers.length?`
+<h2>🏗️ Fiche de paie chantier</h2>
+<table>
+  <thead><tr><th>Ouvrier</th><th>Poste</th><th>Tél</th><th style="text-align:right">Salaire</th><th style="text-align:right">Payé</th><th style="text-align:right">Restant</th><th>Signature</th></tr></thead>
+  <tbody>${ouvrierRows}
+  <tr class="total-row">
+    <td colspan="3">TOTAUX</td>
+    <td class="num">${fmtN(ouvriers.reduce((s,o)=>s+o.salaire,0))}</td>
+    <td class="num">${fmtN(ouvriers.reduce((s,o)=>s+(o.paiements||[]).reduce((ss,p)=>ss+p.montant,0),0))}</td>
+    <td class="num">${fmtN(ouvriers.reduce((s,o)=>s+Math.max(0,o.salaire-(o.paiements||[]).reduce((ss,p)=>ss+p.montant,0)),0))}</td>
+    <td></td>
+  </tr></tbody>
+</table>`:''}
+
+<p style="font-size:10px;color:#aaa;margin-top:16px;border-top:1px solid #eee;padding-top:8px">
+  D.E.P.E.N.S.E. — Gestion financière personnelle
+</p>
+</body></html>`;
+
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const win=window.open(url,'_blank');
+  if(win) setTimeout(()=>win.print(),1000);
+  else{const a=document.createElement('a');a.href=url;a.download=`DEPENSE_${from}_${to}.html`;a.click();}
+  toast('📄 Rapport PDF ouvert !');
+}
+
+function exportPaiePDF(){
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Paie Chantier — ${today()}</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:20px;color:#111}
+    h1{color:#00C896;font-size:20px;border-bottom:3px solid #00C896;padding-bottom:8px;margin-bottom:16px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{background:#0a4d3c;color:white;padding:7px 8px;text-align:left}
+    tr:nth-child(even){background:#f8f8f8}
+    .restant{font-weight:700}
+    @media print{body{margin:0}}
+  </style></head><body>
+  <h1>🏗️ Fiche de Paie Chantier</h1>
+  <p style="color:#666;font-size:12px;margin-bottom:16px">Date: ${new Date().toLocaleDateString('fr-FR')} — Responsable: ${config.myName}</p>
+  <table>
+    <thead><tr><th>Ouvrier</th><th>Poste</th><th>Tél</th><th style="text-align:right">Salaire</th><th style="text-align:right">Payé</th><th style="text-align:right">Restant</th><th>Signature</th></tr></thead>
+    <tbody>
+    ${ouvriers.map(o=>{
+      const paye=(o.paiements||[]).reduce((s,p)=>s+p.montant,0);
+      const rest=Math.max(0,o.salaire-paye);
+      return `<tr>
+        <td style="padding:6px 8px">${o.nom}</td>
+        <td style="padding:6px 8px">${o.poste||'—'}</td>
+        <td style="padding:6px 8px">${o.tel||'—'}</td>
+        <td style="padding:6px 8px;text-align:right">${fmtN(o.salaire)}</td>
+        <td style="padding:6px 8px;text-align:right;color:green">${fmtN(paye)}</td>
+        <td style="padding:6px 8px;text-align:right;color:${rest>0?'red':'green'}" class="restant">${fmtN(rest)}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #ccc;min-width:80px"></td>
+      </tr>`;
+    }).join('')}
+    <tr style="background:#00C896;color:#0a1628;font-weight:700">
+      <td colspan="3" style="padding:7px 8px">TOTAUX</td>
+      <td style="padding:7px 8px;text-align:right">${fmtN(ouvriers.reduce((s,o)=>s+o.salaire,0))}</td>
+      <td style="padding:7px 8px;text-align:right">${fmtN(ouvriers.reduce((s,o)=>s+(o.paiements||[]).reduce((ss,p)=>ss+p.montant,0),0))}</td>
+      <td style="padding:7px 8px;text-align:right">${fmtN(ouvriers.reduce((s,o)=>s+Math.max(0,o.salaire-(o.paiements||[]).reduce((ss,p)=>ss+p.montant,0)),0))}</td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  </body></html>`;
+
+  const blob = new Blob([html],{type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url,'_blank');
+  if(win) setTimeout(()=>win.print(),800);
+  else { const a=document.createElement('a');a.href=url;a.download='paie_chantier.html';a.click(); }
+  toast('📄 Fiche paie générée !');
+}
+
+// paie screen handled in go() above
+
+// ════════════════════════════════════════════════════════
+//  INIT ADDITIONS
+// ════════════════════════════════════════════════════════
+loadOuvriers();
+initPIN();
+</script>
+</body>
+</html>
